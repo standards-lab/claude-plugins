@@ -29,7 +29,7 @@ func (c clone) initArchive(files map[string]string) {
 		c.WriteBeside(filepath.Join("archive", rel), content)
 	}
 	c.Git("-C", c.archiveDir(), "add", ".")
-	c.gitAs("-C", c.archiveDir(), "commit", "-q", "-m", "Start")
+	c.Git("-C", c.archiveDir(), "commit", "-q", "-m", "Start")
 }
 
 func (c clone) addArchiveRemote() string {

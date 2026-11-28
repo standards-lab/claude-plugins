@@ -85,7 +85,7 @@ func (c clone) newCoordinator() coordinator {
 	}
 	c.Git("init", "-q", "-b", "main", w.dir)
 	c.Git("-C", w.dir, "add", ".")
-	c.gitAs("-C", w.dir, "commit", "-q", "-m", "Start")
+	c.Git("-C", w.dir, "commit", "-q", "-m", "Start")
 	return w
 }
 
@@ -101,7 +101,7 @@ func (w coordinator) change(rel, old, replacement string) {
 	}
 	w.files[rel] = strings.Replace(content, old, replacement, 1)
 	w.c.WriteBeside(filepath.Join("coordinator", rel), w.files[rel])
-	w.c.gitAs("-C", w.dir, "commit", "-q", "-a", "--allow-empty", "-m", "Change "+rel)
+	w.c.Git("-C", w.dir, "commit", "-q", "-a", "--allow-empty", "-m", "Change "+rel)
 }
 
 func (w coordinator) assertFile(rel, want string) {

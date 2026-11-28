@@ -62,17 +62,11 @@ func newCloneWithoutRemote(t *testing.T) clone {
 	return c
 }
 
-func (c clone) gitAs(args ...string) {
-	c.t.Helper()
-	c.Git(append([]string{"-c", "user.name=Test", "-c", "user.email=test@example.com",
-		"-c", "commit.gpgsign=false", "-c", "tag.gpgsign=false"}, args...)...)
-}
-
 func (c clone) commit(rel, content string) {
 	c.t.Helper()
 	c.Write(rel, content)
 	c.Git("add", rel)
-	c.gitAs("commit", "-q", "-m", "Change "+rel)
+	c.Git("commit", "-q", "-m", "Change "+rel)
 }
 
 func (c clone) archiveDir() string {
@@ -185,7 +179,7 @@ func TestAnUntrackedFileRefuses(t *testing.T) {
 func TestAStashRefuses(t *testing.T) {
 	c := newClone(t)
 	c.Write("README.md", "# Stashed\n")
-	c.gitAs("stash", "-q")
+	c.Git("stash", "-q")
 	c.assertRefused("1 stash; fix: apply, commit and push them, or drop them with git stash drop")
 }
 
@@ -214,7 +208,7 @@ func TestTheFetchFindsCommitsPushedFromElsewhere(t *testing.T) {
 	c := newClone(t)
 	other := filepath.Join(c.Parent, "other")
 	c.Git("clone", "-q", c.remote, other)
-	c.gitAs("-C", other, "commit", "-q", "--allow-empty", "-m", "Elsewhere")
+	c.Git("-C", other, "commit", "-q", "--allow-empty", "-m", "Elsewhere")
 	c.Git("-C", other, "push", "-q", "origin", "main")
 	c.Git("fetch", "-q", c.remote, "main:feature")
 	c.assertPasses()
@@ -244,23 +238,23 @@ func TestALinkedWorktreeRefuses(t *testing.T) {
 
 func TestALocalTagMissingFromTheRemoteRefuses(t *testing.T) {
 	c := newClone(t)
-	c.gitAs("tag", "v1")
+	c.Git("tag", "v1")
 	c.assertRefused("local tags missing from the remote: v1; " +
 		"fix: push each with git push <remote> <tag>, or delete it with git tag -d <tag>")
 }
 
 func TestATagThatDiffersFromTheRemotesRefuses(t *testing.T) {
 	c := newClone(t)
-	c.gitAs("tag", "v1")
+	c.Git("tag", "v1")
 	c.Git("push", "-q", "origin", "v1")
-	c.gitAs("tag", "-f", "-a", "-m", "Moved", "v1")
+	c.Git("tag", "-f", "-a", "-m", "Moved", "v1")
 	c.assertRefused("local tags missing from the remote: v1; " +
 		"fix: push each with git push <remote> <tag>, or delete it with git tag -d <tag>")
 }
 
 func TestAPushedTagPasses(t *testing.T) {
 	c := newClone(t)
-	c.gitAs("tag", "-a", "-m", "One", "v1")
+	c.Git("tag", "-a", "-m", "One", "v1")
 	c.Git("push", "-q", "origin", "v1")
 	c.assertPasses()
 }
@@ -276,9 +270,9 @@ func TestNoRemoteRefuses(t *testing.T) {
 func TestEveryRefusalThatAppliesIsReported(t *testing.T) {
 	c := newClone(t)
 	c.Write("README.md", "# Stashed\n")
-	c.gitAs("stash", "-q")
+	c.Git("stash", "-q")
 	c.commit("a.txt", "a\n")
-	c.gitAs("tag", "v1")
+	c.Git("tag", "v1")
 	c.Write("a.txt", "changed\n")
 	c.Write("b.txt", "b\n")
 	c.AssertResult(c.command(), 1, c.dryRun(), noCoordinator,
@@ -311,8 +305,8 @@ func TestIgnoredFilesAreListedAfterTheRefusals(t *testing.T) {
 
 func TestADirectoryThatIsNotACloneFails(t *testing.T) {
 	c := newClone(t)
+	c.Write("sub/file.txt", "x\n")
 	for _, dir := range []string{t.TempDir(), filepath.Join(c.Root, "sub"), filepath.Join(c.Parent, "missing")} {
-		c.Write("sub/file.txt", "x\n")
 		code, _, stderr := run(dir, category, c.archiveDir())
 		want := "archive-clone: " + dir + " is not a clone's top-level directory; pass the directory of a git clone\n"
 		if code != 1 || stderr != want {
