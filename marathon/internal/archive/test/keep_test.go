@@ -152,7 +152,7 @@ func TestKeepIgnoredDryRunListsTheCopyAndCopiesNothing(t *testing.T) {
 	plan := c.newArchivePlan()
 	last := len(plan) - 3
 	want := slices.Concat(
-		[]string{c.dryRun(), "ignored: build/", "ignored: one/", "ignored: run.log", c.passes()},
+		[]string{c.dryRun(), noCoordinator, "ignored: build/", "ignored: one/", "ignored: run.log", c.passes()},
 		plan[:last],
 		[]string{
 			"would copy 4 ignored files to " + c.stashDir(),
@@ -173,7 +173,7 @@ func TestKeepIgnoredCopiesBeforeTheCommitAndCommitsNoStashPath(t *testing.T) {
 	c.initArchive(map[string]string{".gitignore": ".stash/\n", "tools.md": "# tools\n"})
 	c.ignore("*.log\n")
 	c.Write("run.log", "log\n")
-	c.AssertResult(c.command("--apply", "--keep-ignored"), 0, c.applied(), "ignored: run.log", c.passes(),
+	c.AssertResult(c.command("--apply", "--keep-ignored"), 0, c.applied(), noCoordinator, "ignored: run.log", c.passes(),
 		"changed "+c.archivePath("tools.md"),
 		"  2 +",
 		"  3 + ## go",
@@ -214,7 +214,7 @@ func TestKeepIgnoredRefusesAnExistingStash(t *testing.T) {
 	c.WriteBeside("archive/.stash/tools/go/repo/old.log", "old\n")
 	c.ignore("*.log\n")
 	c.Write("run.log", "log\n")
-	c.AssertResult(c.command("--apply", "--keep-ignored"), 1, c.applied(),
+	c.AssertResult(c.command("--apply", "--keep-ignored"), 1, c.applied(), noCoordinator,
 		"refused: the stash "+c.stashDir()+" already exists; fix: move or delete it",
 		"ignored: run.log", c.Root+" fails 1 check")
 	c.assertStashed("old.log")
@@ -228,7 +228,7 @@ func TestKeepIgnoredRefusesAnArchiveThatDoesNotIgnoreTheStash(t *testing.T) {
 	} {
 		c := newClone(t)
 		c.initArchive(files)
-		c.AssertResult(c.command("--apply", "--keep-ignored"), 1, c.applied(),
+		c.AssertResult(c.command("--apply", "--keep-ignored"), 1, c.applied(), noCoordinator,
 			"refused: the archive's .gitignore does not list .stash/, so the kept files could be committed; "+
 				"fix: add .stash/ to "+c.archivePath(".gitignore")+" and commit it",
 			c.Root+" fails 1 check")

@@ -86,7 +86,7 @@ func TestADryRunListsEveryStepAndChangesNothing(t *testing.T) {
 func TestADryRunOfAnExistingArchiveListsTheLinesItAdds(t *testing.T) {
 	c := newClone(t)
 	c.initArchive(map[string]string{"tools.md": "# tools\n\n## go\n\n- [zed](z) · d · `p` · s\n"})
-	c.AssertResult(c.command(), 0, c.dryRun(), c.passes(),
+	c.AssertResult(c.command(), 0, c.dryRun(), noCoordinator, c.passes(),
 		"would change "+c.archivePath("tools.md"),
 		"  5 + "+c.entry(),
 		"would commit tools.md in "+c.archiveDir()+": Archive repo as "+category,
@@ -102,7 +102,7 @@ func TestADryRunOfAnExistingArchiveListsTheLinesItAdds(t *testing.T) {
 func TestApplyCreatesTheArchiveAndWarnsItHasNoRemote(t *testing.T) {
 	c := newClone(t)
 	a := c.archiveDir()
-	c.AssertResult(c.command("--apply"), 0, c.applied(), c.passes(),
+	c.AssertResult(c.command("--apply"), 0, c.applied(), noCoordinator, c.passes(),
 		"created "+a+" with git init",
 		"created "+c.archivePath(".gitignore"),
 		"  1 + .stash/",
@@ -132,7 +132,7 @@ func TestTheEntryGoesUnderExistingHeadingsMatchedWithoutCaseInSortedOrder(t *tes
 	c := newClone(t)
 	c.initArchive(map[string]string{"Tools.md": before})
 	c.AssertResult(c.commandWith(archiver, "TOOLS/go", "--apply"), 0,
-		"archive-clone: "+c.Root+" as TOOLS/go into "+c.archiveDir(), c.passes(),
+		"archive-clone: "+c.Root+" as TOOLS/go into "+c.archiveDir(), noCoordinator, c.passes(),
 		"changed "+c.archivePath("Tools.md"),
 		"  12 + "+c.entry(),
 		"committed Tools.md in "+c.archiveDir()+": Archive repo as TOOLS/go",
@@ -149,7 +149,7 @@ func TestNewHeadingsAndEntriesAreInsertedInSortedOrder(t *testing.T) {
 	c := newClone(t)
 	c.initArchive(map[string]string{"tools.md": "# tools\n\n## alpha\n\n- [a](u) · d · `p` · s\n\n## rust\n\n### z\n"})
 	c.AssertResult(c.commandWith(archiver, "tools/Java/web", "--apply"), 0,
-		"archive-clone: "+c.Root+" as tools/Java/web into "+c.archiveDir(), c.passes(),
+		"archive-clone: "+c.Root+" as tools/Java/web into "+c.archiveDir(), noCoordinator, c.passes(),
 		"changed "+c.archivePath("tools.md"),
 		"  7 + ## Java",
 		"  8 +",
@@ -249,7 +249,7 @@ func TestNoSummaryRefuses(t *testing.T) {
 		c := newClone(t)
 		a := archive.Archiver{Describe: tc.describe, Now: archiver.Now}
 		reason := strings.ReplaceAll(tc.reason, "%s", c.remote)
-		c.AssertResult(c.commandWith(a, category, "--apply"), 1, c.applied(),
+		c.AssertResult(c.commandWith(a, category, "--apply"), 1, c.applied(), noCoordinator,
 			`refused: no summary: `+reason+`; fix: pass --summary "<text>"`, c.Root+" fails 1 check")
 		c.assertCloneKept()
 	}
@@ -277,7 +277,7 @@ func TestAnEntryPastTwoThousandLinesRefusesNamingTheLargestSecondLevelHeading(t 
 		}
 		refusal := "refused: tools.md would have 2001 lines, past the 2000-line limit; " +
 			`fix: move "## Big" into a file of its own`
-		if tc.code == 1 && (len(lines) != 3 || lines[1] != refusal) {
+		if tc.code == 1 && (len(lines) != 4 || lines[2] != refusal) {
 			t.Errorf("got %q, want the refusal %q", lines, refusal)
 		}
 	}
@@ -287,7 +287,7 @@ func TestApplyCommitsThenPushesThenRemovesTheClone(t *testing.T) {
 	c := newClone(t)
 	c.initArchive(nil)
 	bare := c.addArchiveRemote()
-	c.AssertResult(c.command("--apply"), 0, c.applied(), c.passes(),
+	c.AssertResult(c.command("--apply"), 0, c.applied(), noCoordinator, c.passes(),
 		"created "+c.archivePath("tools.md"),
 		"  1 + # tools",
 		"  2 +",
@@ -330,7 +330,7 @@ func TestAnArchiveWithUncommittedChangesRefuses(t *testing.T) {
 	c.initArchive(map[string]string{"tools.md": "# tools\n"})
 	c.WriteBeside("archive/tools.md", "# tools\n\nmine\n")
 	c.WriteBeside("archive/notes.txt", "notes\n")
-	c.AssertResult(c.command("--apply"), 1, c.applied(),
+	c.AssertResult(c.command("--apply"), 1, c.applied(), noCoordinator,
 		"refused: uncommitted changes in the archive: tools.md, notes.txt; fix: commit or discard them in "+
 			c.archiveDir(),
 		c.Root+" fails 1 check")
@@ -340,7 +340,7 @@ func TestAnArchiveWithUncommittedChangesRefuses(t *testing.T) {
 func TestAnArchiveThatIsNotAGitRepositoryRefuses(t *testing.T) {
 	c := newClone(t)
 	c.WriteBeside("archive/tools.md", "# tools\n")
-	c.AssertResult(c.command("--apply"), 1, c.applied(),
+	c.AssertResult(c.command("--apply"), 1, c.applied(), noCoordinator,
 		"refused: the archive "+c.archiveDir()+" is not a git repository's top-level directory; "+
 			"fix: run git init in it, or pass another <archive>",
 		c.Root+" fails 1 check")
@@ -351,7 +351,7 @@ func TestAnArchiveOnADetachedHeadRefuses(t *testing.T) {
 	c := newClone(t)
 	c.initArchive(map[string]string{"tools.md": "# tools\n"})
 	c.Git("-C", c.archiveDir(), "switch", "-q", "--detach")
-	c.AssertResult(c.command("--apply"), 1, c.applied(),
+	c.AssertResult(c.command("--apply"), 1, c.applied(), noCoordinator,
 		"refused: the archive is on a detached HEAD; fix: switch it to a branch", c.Root+" fails 1 check")
 	c.assertCloneKept()
 }

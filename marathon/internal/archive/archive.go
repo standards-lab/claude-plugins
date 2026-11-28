@@ -11,7 +11,7 @@ import (
 	"time"
 )
 
-const usage = "usage: archive-clone [--apply] [--keep-ignored] [--summary <text>] <repo> <category> [<archive>]"
+const usage = "usage: archive-clone [--apply] [--keep-ignored] [--summary <text>] [--workspace <dir>] <repo> <category> [<archive>]"
 
 const maxCategorySegments = 4
 
@@ -19,6 +19,7 @@ type options struct {
 	apply       bool
 	keepIgnored bool
 	summary     string
+	workspace   string
 	repo        string
 	category    string
 	archive     string
@@ -107,6 +108,13 @@ func parse(args []string) (options, error) {
 			opts.summary, summaryGiven = args[i], true
 		case strings.HasPrefix(arg, "--summary="):
 			opts.summary, summaryGiven = strings.TrimPrefix(arg, "--summary="), true
+		case arg == "--workspace":
+			if i++; i == len(args) {
+				return opts, usageError{"--workspace needs a value"}
+			}
+			opts.workspace = args[i]
+		case strings.HasPrefix(arg, "--workspace="):
+			opts.workspace = strings.TrimPrefix(arg, "--workspace=")
 		case strings.HasPrefix(arg, "-") && arg != "-":
 			return opts, usageError{fmt.Sprintf("unknown flag %s", arg)}
 		default:
@@ -142,6 +150,11 @@ func parse(args []string) (options, error) {
 	if opts.archive, err = filepath.Abs(opts.archive); err != nil {
 		return opts, err
 	}
+	if opts.workspace != "" {
+		if opts.workspace, err = filepath.Abs(opts.workspace); err != nil {
+			return opts, err
+		}
+	}
 	return opts, nil
 }
 
@@ -176,6 +189,10 @@ func (a Archiver) archive(opts options, out *reporter) (bool, error) {
 	if err != nil {
 		return false, err
 	}
+	w, workspaceRefusals, err := findWorkspace(opts, remote, out)
+	if err != nil {
+		return false, err
+	}
 	s, storeRefusals, err := openStore(opts.archive)
 	if err != nil {
 		return false, err
@@ -206,6 +223,7 @@ func (a Archiver) archive(opts options, out *reporter) (bool, error) {
 			}
 		}
 	}
+	refusals = append(refusals, workspaceRefusals...)
 	for _, r := range refusals {
 		out.printf("refused: %s; fix: %s\n", r.what, r.fix)
 	}
@@ -227,7 +245,7 @@ func (a Archiver) archive(opts options, out *reporter) (bool, error) {
 	if len(refusals) != 0 {
 		return true, nil
 	}
-	p := plan{store: s, entry: e, edit: edit}
+	p := plan{store: s, entry: e, edit: edit, workspace: w}
 	if opts.keepIgnored {
 		if p.stash, err = c.stash(target, ignored); err != nil {
 			return false, err
@@ -237,10 +255,11 @@ func (a Archiver) archive(opts options, out *reporter) (bool, error) {
 }
 
 type plan struct {
-	store store
-	entry entry
-	edit  fileEdit
-	stash stash
+	store     store
+	entry     entry
+	edit      fileEdit
+	stash     stash
+	workspace workspace
 }
 
 func (a Archiver) summary(given, remote string) (string, *refusal) {
@@ -306,7 +325,10 @@ func record(opts options, p plan, out *reporter) error {
 		return fmt.Errorf("the entry is committed in %s, but its push failed, so %s stays: %w",
 			s.dir, opts.repo, err)
 	}
-	return st.step("remove "+opts.repo, "removed "+opts.repo, func() error { return os.RemoveAll(opts.repo) })
+	if err := st.step("remove "+opts.repo, "removed "+opts.repo, func() error { return os.RemoveAll(opts.repo) }); err != nil {
+		return err
+	}
+	return st.catalog(p.workspace)
 }
 
 type stepper struct {

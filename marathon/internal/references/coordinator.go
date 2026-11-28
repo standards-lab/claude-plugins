@@ -47,19 +47,8 @@ func findCoordinator(root string) (coordinator, error) {
 	if workspace, ok := parsed["workspace"].(map[string]any); ok {
 		return coordinatorAt(top, own, workspace)
 	}
-	project, _ := parsed["project"].(map[string]any)
-	value, set := project["coordinator"]
-	if !set {
-		return coordinator{}, nil
-	}
-	name, isString := value.(string)
-	if !isString || pytext.TrimSpace(name) == "" {
-		return coordinator{}, fmt.Errorf(
-			"%s in %s is not a path; set it to the coordinator's directory, such as \"~/architecture\"",
-			coordinatorKey, own)
-	}
-	dir, err := expandPath(top, name)
-	if err != nil {
+	dir, err := keyedCoordinator(top, own, parsed)
+	if err != nil || dir == "" {
 		return coordinator{}, err
 	}
 	if _, err := os.Stat(dir); errors.Is(err, fs.ErrNotExist) {
@@ -86,6 +75,38 @@ func findCoordinator(root string) (coordinator, error) {
 			coordinatorKey, own, dir, configuration, theirs)
 	}
 	return coordinatorAt(dir, theirs, workspace)
+}
+
+// ConfiguredCoordinator returns the directory that the [project] coordinator
+// key names in top's .claude/marathon.toml, with a leading '~/' read from the
+// home directory and a relative path from top. It returns "" when the file
+// or the key is absent, and an error when the file doesn't parse or the key
+// isn't a path.
+func ConfiguredCoordinator(top string) (string, error) {
+	own := filepath.Join(top, configuration)
+	parsed, err := readConfiguration(own)
+	if errors.Is(err, fs.ErrNotExist) {
+		return "", nil
+	}
+	if err != nil {
+		return "", err
+	}
+	return keyedCoordinator(top, own, parsed)
+}
+
+func keyedCoordinator(top, own string, parsed map[string]any) (string, error) {
+	project, _ := parsed["project"].(map[string]any)
+	value, set := project["coordinator"]
+	if !set {
+		return "", nil
+	}
+	name, isString := value.(string)
+	if !isString || pytext.TrimSpace(name) == "" {
+		return "", fmt.Errorf(
+			"%s in %s is not a path; set it to the coordinator's directory, such as \"~/architecture\"",
+			coordinatorKey, own)
+	}
+	return expandPath(top, name)
 }
 
 func coordinatorAt(dir, file string, workspace map[string]any) (coordinator, error) {

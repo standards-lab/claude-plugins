@@ -14,8 +14,9 @@ import (
 )
 
 const (
-	category    = "tools/go"
-	description = "A test repository."
+	category      = "tools/go"
+	description   = "A test repository."
+	noCoordinator = "no coordinator: no [project] coordinator key or --workspace, so the catalog is skipped"
 )
 
 var archiver = archive.Archiver{
@@ -112,7 +113,7 @@ func (c clone) newArchivePlan() []string {
 
 func (c clone) assertPasses(ignored ...string) {
 	c.t.Helper()
-	want := append(append(append([]string{c.dryRun()}, ignored...), c.passes()), c.newArchivePlan()...)
+	want := append(append(append([]string{c.dryRun(), noCoordinator}, ignored...), c.passes()), c.newArchivePlan()...)
 	c.AssertResult(c.command(), 0, want...)
 }
 
@@ -127,7 +128,7 @@ func (c clone) passes() string {
 
 func (c clone) assertRefused(refusal string) {
 	c.t.Helper()
-	c.AssertResult(c.command(), 1, c.dryRun(), "refused: "+refusal, c.Root+" fails 1 check")
+	c.AssertResult(c.command(), 1, c.dryRun(), noCoordinator, "refused: "+refusal, c.Root+" fails 1 check")
 }
 
 func run(args ...string) (int, string, string) {
@@ -148,7 +149,7 @@ func TestTheArchiveDefaultsToMarathonArchiveInHome(t *testing.T) {
 	code, stdout, stderr := run(c.Root, category)
 	archiveDir := filepath.Join(home, ".marathon", "archive")
 	want := "archive-clone: dry run of " + c.Root + " as " + category + " into " + archiveDir +
-		"; nothing changes\n" + c.passes() + "\n" +
+		"; nothing changes\n" + noCoordinator + "\n" + c.passes() + "\n" +
 		strings.Join(c.newArchivePlan(), "\n") + "\n"
 	want = strings.ReplaceAll(want, c.archiveDir(), archiveDir)
 	if code != 0 || stdout != want || stderr != "" {
@@ -266,7 +267,7 @@ func TestAPushedTagPasses(t *testing.T) {
 
 func TestNoRemoteRefuses(t *testing.T) {
 	c := newCloneWithoutRemote(t)
-	c.AssertResult(c.command(), 1, c.dryRun(),
+	c.AssertResult(c.command(), 1, c.dryRun(), noCoordinator,
 		"refused: commits on no remote-tracking ref, on main; fix: push them to a remote",
 		"refused: no remote; fix: add a remote and push",
 		c.Root+" fails 2 checks")
@@ -280,7 +281,7 @@ func TestEveryRefusalThatAppliesIsReported(t *testing.T) {
 	c.gitAs("tag", "v1")
 	c.Write("a.txt", "changed\n")
 	c.Write("b.txt", "b\n")
-	c.AssertResult(c.command(), 1, c.dryRun(),
+	c.AssertResult(c.command(), 1, c.dryRun(), noCoordinator,
 		"refused: uncommitted changes: a.txt; fix: commit and push them, or discard them",
 		"refused: untracked files: b.txt; fix: commit and push them, ignore them, or delete them",
 		"refused: 1 stash; fix: apply, commit and push them, or drop them with git stash drop",
@@ -303,7 +304,7 @@ func TestIgnoredFilesAreListedAfterTheRefusals(t *testing.T) {
 	c := newClone(t)
 	c.commit(".gitignore", "*.log\n")
 	c.Write("run.log", "log\n")
-	c.AssertResult(c.command(), 1, c.dryRun(),
+	c.AssertResult(c.command(), 1, c.dryRun(), noCoordinator,
 		"refused: commits on no remote-tracking ref, on main; fix: push them to a remote",
 		"ignored: run.log", c.Root+" fails 1 check")
 }
@@ -332,7 +333,7 @@ func TestALinkedWorktreeIsNotAClone(t *testing.T) {
 }
 
 func TestArgumentErrorsExitTwoWithTheUsage(t *testing.T) {
-	const usage = "usage: archive-clone [--apply] [--keep-ignored] [--summary <text>] <repo> <category> [<archive>]\n"
+	const usage = "usage: archive-clone [--apply] [--keep-ignored] [--summary <text>] [--workspace <dir>] <repo> <category> [<archive>]\n"
 	for _, tc := range []struct {
 		args   []string
 		reason string
@@ -349,6 +350,7 @@ func TestArgumentErrorsExitTwoWithTheUsage(t *testing.T) {
 		{[]string{"repo", "a", "--summary"}, "--summary needs a value"},
 		{[]string{"--summary", " ", "repo", "a"}, "--summary is empty"},
 		{[]string{"--summary=", "repo", "a"}, "--summary is empty"},
+		{[]string{"repo", "a", "--workspace"}, "--workspace needs a value"},
 	} {
 		code, stdout, stderr := run(tc.args...)
 		want := "archive-clone: " + tc.reason + "\n" + usage

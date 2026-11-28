@@ -1,0 +1,31 @@
+# Repository references: each key's canonical remote.
+
+[standards.go-elemental]
+description = "The Go implementation of the Elemental Architecture"
+architecture = "elemental-architecture"
+definition = "https://github.com/example/architecture/blob/main/standards/go-elemental/README.md"
+
+[repos.plugins]
+remote = "https://github.com/example/plugins.git"
+
+[repos.go-core]
+remote   = "https://github.com/example/go-core.git"
+standard = "go-elemental"
+
+[repos.old-tool]
+remote   = "git@github.com:example/old-tool.git"
+standard = "go-elemental"
+# Retired once the tool moved into go-core.
+
+[repos.spike-driver]
+remote = "https://github.com/example/spike-driver"
+archived = false # until the spike's findings land
+
+[repos.legacy]
+remote = "https://github.com/example/legacy.git"
+archived = true
+
+[repos.capstone-alpha]
+remote      = "https://github.com/example/capstone-alpha.git"
+standard    = "go-elemental"
+description = "The first capstone"

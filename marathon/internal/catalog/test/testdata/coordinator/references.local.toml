@@ -1,0 +1,11 @@
+# Local directory map — per-machine, not committed.
+#
+# Each key matches a key in references.toml and points to where that repository is
+# checked out on this machine.
+
+[repos]
+plugins        = "~/work/plugins"
+go-core        = "~/work/go-core"
+old-tool       = "~/tools/old-tool"
+spike-driver   = "~/experiments/spike-driver"
+capstone-alpha = "~/capstones/capstone-alpha"

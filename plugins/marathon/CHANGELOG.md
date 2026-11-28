@@ -12,7 +12,7 @@ with `**Extension contract:**`, so an agent checking an extension's floor can sc
 ### Added
 
 - **archive-clone** (`bin/archive-clone`, `marathon/internal/archive`).
-  `archive-clone [--apply] [--keep-ignored] [--summary <text>] <repo> <category> [<archive>]` records a local clone
+  `archive-clone [--apply] [--keep-ignored] [--summary <text>] [--workspace <dir>] <repo> <category> [<archive>]` records a local clone
   in an archive repository and removes it, as a dry run by default that lists every line and step.
   After `git fetch --all --prune` it refuses a clone with uncommitted changes, untracked files,
   stashes, commits on no remote-tracking ref, linked worktrees, local tags missing from the
@@ -24,6 +24,12 @@ with `**Extension contract:**`, so an agent checking an extension's floor can sc
   remote, and removes the clone; a failed push keeps the clone. `--keep-ignored` first copies the
   clone's ignored files, links kept as links, into the archive's ignored
   `.stash/<category>/<repo>/`, leaving out `.git`, `node_modules/`, `bin/`, `dist/` and `.build/`.
+  The workspace coordinator comes from `--workspace`, or else the clone's `[project] coordinator`
+  key (`marathon/internal/catalog`). A clone whose remote matches a `references.toml` entry is
+  refused while its key is in `[workspace] order` or a roadmap goal's `root` or `repos`; otherwise,
+  after the removal, the entry gains `archived = true` and loses its `references.local.toml` line
+  and `[workspace.paths]` entry, each a one-line edit left uncommitted. With no coordinator the
+  catalog is skipped, and the output says so.
 - **lint-references finds the coordinator** (`marathon/internal/references`,
   `skills/marathon/mechanics/configuration.md`). A workspace member outside the workspace directory
   names the coordinator's directory with `[project] coordinator` in its `.claude/marathon.toml`, as

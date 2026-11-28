@@ -1,6 +1,6 @@
 // Package archive records a local clone in an archive repository and removes
-// it: archive-clone [--apply] [--keep-ignored] [--summary <text>] <repo>
-// <category> [<archive>].
+// it: archive-clone [--apply] [--keep-ignored] [--summary <text>] [--workspace
+// <dir>] <repo> <category> [<archive>].
 //
 // <repo> is a clone's top-level directory, not a linked worktree. <category>
 // is one to four '/'-separated non-empty segments. <archive> defaults to
@@ -33,6 +33,17 @@
 // directory with its file count; commit only the archive's files; push the
 // archive when it has a remote, or else warn that the record lives only on
 // this disk; and remove the clone. A failed push stops before the removal.
+//
+// The workspace coordinator is --workspace, or else the directory the clone's
+// [project] coordinator key names in its .claude/marathon.toml, read as
+// lint-references reads it. A coordinator that isn't one is refused; with
+// neither, the run says so in one line and skips the catalog. When the
+// clone's remote is catalogued in the coordinator's references.toml, the run
+// refuses while the repository's key is a workspace member, naming each list
+// that holds it. Otherwise, after removing the clone, it sets archived = true
+// in the key's references.toml table, deletes its references.local.toml
+// line, and deletes its [workspace.paths] entry, listing each file and line;
+// it commits none of these edits. A failed push leaves the catalog as it is.
 //
 // The copy keeps relative paths and file modes, copies symlinks as links, and
 // leaves out .git and every node_modules/, bin/, dist/ and .build/ directory.

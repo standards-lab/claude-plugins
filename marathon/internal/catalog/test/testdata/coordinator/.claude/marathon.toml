@@ -1,0 +1,33 @@
+# marathon configuration for the workspace coordinator.
+
+[project]
+kind = "context"
+check = "lint-context && lint-references"
+
+[workspace]
+role = "coordinator"
+extensions = ["marathon-architecture"]
+order = [
+  [
+    "plugins",
+    "hosting",
+  ],
+  [
+    "go-core",
+    "sqlate",
+  ],
+  "web-tooling",
+  "architecture",
+]
+
+[workspace.paths]
+spike-driver   = "~/experiments/spike-driver"   # a spike outside the workspace
+capstone-alpha = "~/capstones/capstone-alpha"
+old-tool       = "~/tools/old-tool"
+
+[workspace.experiments]
+path = "~/experiments/spike-<slug>"
+remote = "https://github.com/example/spike-<slug>.git"
+
+[remote]
+platform = "github"

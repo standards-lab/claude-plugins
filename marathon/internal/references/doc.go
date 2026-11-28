@@ -35,4 +35,6 @@
 // The package exports:
 //
 //   - [Run], which checks a repository and returns the command's exit status
+//   - [ConfiguredCoordinator], which reads the directory a repository's
+//     [project] coordinator key names
 package references
