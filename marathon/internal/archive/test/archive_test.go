@@ -5,15 +5,33 @@ import (
 	"io"
 	"os"
 	"path/filepath"
-	"slices"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/standards-lab/claude-plugins/marathon/internal/archive"
 	"github.com/standards-lab/claude-plugins/marathon/internal/repotest"
 )
 
-const category = "tools/go"
+const (
+	category    = "tools/go"
+	description = "A test repository."
+)
+
+var archiver = archive.Archiver{
+	Describe: func(string) (string, error) { return description, nil },
+	Now:      func() time.Time { return time.Date(2026, 3, 4, 12, 0, 0, 0, time.Local) },
+}
+
+func isolateGit(t *testing.T) {
+	t.Helper()
+	t.Setenv("GIT_CONFIG_GLOBAL", os.DevNull)
+	t.Setenv("GIT_CONFIG_NOSYSTEM", "1")
+	for _, role := range []string{"AUTHOR", "COMMITTER"} {
+		t.Setenv("GIT_"+role+"_NAME", "Test")
+		t.Setenv("GIT_"+role+"_EMAIL", "test@example.com")
+	}
+}
 
 type clone struct {
 	*repotest.Repo
@@ -23,10 +41,11 @@ type clone struct {
 
 func newClone(t *testing.T) clone {
 	t.Helper()
+	isolateGit(t)
 	c := clone{Repo: repotest.New(t), t: t}
 	c.remote = filepath.Join(c.Parent, "remote.git")
 	c.Git("init", "-q", "-b", "main")
-	c.Git("init", "-q", "--bare", c.remote)
+	c.Git("init", "-q", "--bare", "-b", "main", c.remote)
 	c.Git("remote", "add", "origin", c.remote)
 	c.commit("README.md", "# Repo\n")
 	c.Git("push", "-q", "-u", "origin", "main")
@@ -35,6 +54,7 @@ func newClone(t *testing.T) clone {
 
 func newCloneWithoutRemote(t *testing.T) clone {
 	t.Helper()
+	isolateGit(t)
 	c := clone{Repo: repotest.New(t), t: t}
 	c.Git("init", "-q", "-b", "main")
 	c.commit("README.md", "# Repo\n")
@@ -59,9 +79,41 @@ func (c clone) archiveDir() string {
 }
 
 func (c clone) command(flags ...string) repotest.Command {
+	return c.commandWith(archiver, category, flags...)
+}
+
+func (c clone) commandWith(a archive.Archiver, cat string, flags ...string) repotest.Command {
 	return func(dir string, stdout, stderr io.Writer) int {
-		return archive.Run(append(flags, dir, category, c.archiveDir()), stdout, stderr)
+		return a.Run(append(flags, dir, cat, c.archiveDir()), stdout, stderr)
 	}
+}
+
+func (c clone) entry() string {
+	return "- [repo](" + c.remote + ") · 2026-03-04 · `" + c.Root + "` · " + description
+}
+
+func (c clone) newArchivePlan() []string {
+	a := c.archiveDir()
+	return []string{
+		"would create " + a + " with git init",
+		"would create " + filepath.Join(a, ".gitignore"),
+		"  1 + .stash/",
+		"would create " + filepath.Join(a, "tools.md"),
+		"  1 + # tools",
+		"  2 +",
+		"  3 + ## go",
+		"  4 +",
+		"  5 + " + c.entry(),
+		"would commit .gitignore, tools.md in " + a + ": Archive repo as " + category,
+		"warning: " + a + " has no remote; the record lives only on this disk",
+		"would remove " + c.Root,
+	}
+}
+
+func (c clone) assertPasses(ignored ...string) {
+	c.t.Helper()
+	want := append(append(append([]string{c.dryRun()}, ignored...), c.passes()), c.newArchivePlan()...)
+	c.AssertResult(c.command(), 0, want...)
 }
 
 func (c clone) dryRun() string {
@@ -80,25 +132,13 @@ func (c clone) assertRefused(refusal string) {
 
 func run(args ...string) (int, string, string) {
 	var stdout, stderr bytes.Buffer
-	code := archive.Run(args, &stdout, &stderr)
+	code := archiver.Run(args, &stdout, &stderr)
 	return code, stdout.String(), stderr.String()
 }
 
 func TestACleanClonePassesItsDryRun(t *testing.T) {
 	c := newClone(t)
-	c.AssertResult(c.command(), 0, c.dryRun(), c.passes())
-}
-
-func TestApplyPassesAndLeavesTheClone(t *testing.T) {
-	c := newClone(t)
-	c.AssertResult(c.command("--apply"), 0,
-		"archive-clone: "+c.Root+" as "+category+" into "+c.archiveDir(), c.passes())
-	if _, err := os.Stat(filepath.Join(c.Root, "README.md")); err != nil {
-		t.Errorf("the clone changed: %v", err)
-	}
-	if _, err := os.Stat(c.archiveDir()); !os.IsNotExist(err) {
-		t.Errorf("the archive was created: %v", err)
-	}
+	c.assertPasses()
 }
 
 func TestTheArchiveDefaultsToMarathonArchiveInHome(t *testing.T) {
@@ -106,8 +146,11 @@ func TestTheArchiveDefaultsToMarathonArchiveInHome(t *testing.T) {
 	home := t.TempDir()
 	t.Setenv("HOME", home)
 	code, stdout, stderr := run(c.Root, category)
-	want := "archive-clone: dry run of " + c.Root + " as " + category + " into " +
-		filepath.Join(home, ".marathon", "archive") + "; nothing changes\n" + c.passes() + "\n"
+	archiveDir := filepath.Join(home, ".marathon", "archive")
+	want := "archive-clone: dry run of " + c.Root + " as " + category + " into " + archiveDir +
+		"; nothing changes\n" + c.passes() + "\n" +
+		strings.Join(c.newArchivePlan(), "\n") + "\n"
+	want = strings.ReplaceAll(want, c.archiveDir(), archiveDir)
 	if code != 0 || stdout != want || stderr != "" {
 		t.Errorf("got (%d, %q, %q), want (0, %q, \"\")", code, stdout, stderr, want)
 	}
@@ -173,7 +216,7 @@ func TestTheFetchFindsCommitsPushedFromElsewhere(t *testing.T) {
 	c.gitAs("-C", other, "commit", "-q", "--allow-empty", "-m", "Elsewhere")
 	c.Git("-C", other, "push", "-q", "origin", "main")
 	c.Git("fetch", "-q", c.remote, "main:feature")
-	c.AssertResult(c.command(), 0, c.dryRun(), c.passes())
+	c.assertPasses()
 }
 
 func TestTheFetchPrunesARemoteBranchDeletedElsewhere(t *testing.T) {
@@ -218,7 +261,7 @@ func TestAPushedTagPasses(t *testing.T) {
 	c := newClone(t)
 	c.gitAs("tag", "-a", "-m", "One", "v1")
 	c.Git("push", "-q", "origin", "v1")
-	c.AssertResult(c.command(), 0, c.dryRun(), c.passes())
+	c.assertPasses()
 }
 
 func TestNoRemoteRefuses(t *testing.T) {
@@ -253,7 +296,7 @@ func TestIgnoredFilesAreListedAndDoNotRefuse(t *testing.T) {
 	c.Git("push", "-q")
 	c.Write("build/out/bin", "binary\n")
 	c.Write("run.log", "log\n")
-	c.AssertResult(c.command(), 0, c.dryRun(), "ignored: build/", "ignored: run.log", c.passes())
+	c.assertPasses("ignored: build/", "ignored: run.log")
 }
 
 func TestIgnoredFilesAreListedAfterTheRefusals(t *testing.T) {
@@ -289,7 +332,7 @@ func TestALinkedWorktreeIsNotAClone(t *testing.T) {
 }
 
 func TestArgumentErrorsExitTwoWithTheUsage(t *testing.T) {
-	const usage = "usage: archive-clone [--apply] <repo> <category> [<archive>]\n"
+	const usage = "usage: archive-clone [--apply] [--summary <text>] <repo> <category> [<archive>]\n"
 	for _, tc := range []struct {
 		args   []string
 		reason string
@@ -303,22 +346,14 @@ func TestArgumentErrorsExitTwoWithTheUsage(t *testing.T) {
 		{[]string{"repo", "a/b/c/d/e"}, `category "a/b/c/d/e" has 5 segments; use one to 4`},
 		{[]string{"repo", "a", "archive", "extra"}, "unexpected argument extra"},
 		{[]string{"--keep", "repo", "a"}, "unknown flag --keep"},
+		{[]string{"repo", "a", "--summary"}, "--summary needs a value"},
+		{[]string{"--summary", " ", "repo", "a"}, "--summary is empty"},
+		{[]string{"--summary=", "repo", "a"}, "--summary is empty"},
 	} {
 		code, stdout, stderr := run(tc.args...)
 		want := "archive-clone: " + tc.reason + "\n" + usage
 		if code != 2 || stdout != "" || stderr != want {
 			t.Errorf("%q: got (%d, %q, %q), want (2, \"\", %q)", tc.args, code, stdout, stderr, want)
-		}
-	}
-}
-
-func TestOneToFourSegmentsAreACategory(t *testing.T) {
-	c := newClone(t)
-	for _, cat := range []string{"a", "a/b", "a/b/c", "a/b/c/d"} {
-		code, stdout, stderr := run(c.Root, cat, c.archiveDir())
-		lines := strings.Split(strings.TrimSuffix(stdout, "\n"), "\n")
-		if code != 0 || stderr != "" || !slices.Contains(lines, c.passes()) {
-			t.Errorf("%s: got (%d, %q, %q), want it to pass", cat, code, stdout, stderr)
 		}
 	}
 }

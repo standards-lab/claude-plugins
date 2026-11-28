@@ -10,8 +10,12 @@ import (
 	"strings"
 )
 
-type clone struct {
+type gitRepo struct {
 	dir string
+}
+
+type clone struct {
+	gitRepo
 }
 
 type refusal struct {
@@ -20,7 +24,7 @@ type refusal struct {
 }
 
 func openClone(dir string) (clone, error) {
-	c := clone{dir: dir}
+	c := clone{gitRepo{dir: dir}}
 	notClone := fmt.Errorf("%s is not a clone's top-level directory; pass the directory of a git clone", dir)
 	resolved, err := filepath.EvalSymlinks(dir)
 	if err != nil {
@@ -44,21 +48,21 @@ func openClone(dir string) (clone, error) {
 	return c, nil
 }
 
-func (c clone) git(args ...string) (string, error) {
+func (r gitRepo) git(args ...string) (string, error) {
 	cmd := exec.Command("git", args...)
-	cmd.Dir = c.dir
+	cmd.Dir = r.dir
 	cmd.Env = append(os.Environ(), "GIT_TERMINAL_PROMPT=0")
 	var stderr bytes.Buffer
 	cmd.Stderr = &stderr
 	out, err := cmd.Output()
 	if err != nil {
-		return "", fmt.Errorf("git %s in %s: %w: %s", args[0], c.dir, err, strings.TrimSpace(stderr.String()))
+		return "", fmt.Errorf("git %s in %s: %w: %s", args[0], r.dir, err, strings.TrimSpace(stderr.String()))
 	}
 	return string(out), nil
 }
 
-func (c clone) gitFields(args ...string) ([]string, error) {
-	out, err := c.git(args...)
+func (r gitRepo) gitFields(args ...string) ([]string, error) {
+	out, err := r.git(args...)
 	if err != nil {
 		return nil, err
 	}
@@ -138,8 +142,8 @@ func (c clone) refusals() ([]refusal, error) {
 	return refusals, nil
 }
 
-func (c clone) status() (changed, untracked []string, err error) {
-	out, err := c.git("status", "--porcelain=v1", "-z", "--untracked-files=all")
+func (r gitRepo) status() (changed, untracked []string, err error) {
+	out, err := r.git("status", "--porcelain=v1", "-z", "--untracked-files=all")
 	if err != nil {
 		return nil, nil, err
 	}
@@ -229,6 +233,18 @@ func (c clone) tagsMissingFromRemotes(remotes []string) ([]string, error) {
 		}
 	}
 	return missing, nil
+}
+
+func (c clone) remote() (string, error) {
+	remotes, err := c.gitFields("remote")
+	if err != nil || len(remotes) == 0 {
+		return "", err
+	}
+	url, err := c.git("remote", "get-url", pickRemote(remotes))
+	if err != nil {
+		return "", err
+	}
+	return linkURL(strings.TrimSpace(url)), nil
 }
 
 func (c clone) ignored() ([]string, error) {
