@@ -11,6 +11,12 @@ with `**Extension contract:**`, so an agent checking an extension's floor can sc
 
 ### Added
 
+- **archive-clone** (`bin/archive-clone`, `marathon/internal/archive`).
+  `archive-clone [--apply] <repo> <category> [<archive>]` checks a local clone before it is
+  archived, as a dry run by default. After `git fetch --all --prune` it refuses a clone with
+  uncommitted changes, untracked files, stashes, commits on no remote-tracking ref, linked
+  worktrees, local tags missing from the remote, or no remote, reporting every refusal with its
+  fix, and lists the clone's ignored files.
 - **lint-references finds the coordinator** (`marathon/internal/references`,
   `skills/marathon/mechanics/configuration.md`). A workspace member outside the workspace directory
   names the coordinator's directory with `[project] coordinator` in its `.claude/marathon.toml`, as

@@ -5,7 +5,7 @@
 set -uo pipefail
 
 repo=$(cd "$(dirname "$0")/../.." && pwd)
-commands=(lint-context lint-references marathon wrap-formats)
+commands=(archive-clone lint-context lint-references marathon wrap-formats)
 targets=(darwin-amd64 darwin-arm64 linux-amd64 linux-arm64)
 failures=0
 
@@ -28,7 +28,7 @@ host_target() {
   echo "$(uname -s | tr '[:upper:]' '[:lower:]')-$arch"
 }
 
-test_each_target_gets_an_archive_of_the_four_commands_and_a_checksum() {
+test_each_target_gets_an_archive_of_the_five_commands_and_a_checksum() {
   "$repo/scripts/dist.sh" 0.21.0 "$tmp/out" || fail "dist failed"
   local want_assets=SHA256SUMS target
   for target in "${targets[@]}"; do
@@ -40,7 +40,7 @@ test_each_target_gets_an_archive_of_the_four_commands_and_a_checksum() {
     local listing
     listing=$(tar -tvzf "$tmp/out/marathon-0.21.0-$target.tar.gz" | awk '{ print $1, $NF }' | sort)
     [ "$listing" = "$(printf -- '-rwxr-xr-x %s\n' "${commands[@]}")" ] ||
-      fail "$target archive holds [$listing], want the four commands executable at its top level"
+      fail "$target archive holds [$listing], want the five commands executable at its top level"
   done
   (cd "$tmp/out" && sha256sum --check --strict --quiet SHA256SUMS) || fail "SHA256SUMS does not match"
   [ "$(wc -l <"$tmp/out/SHA256SUMS")" = 4 ] || fail "SHA256SUMS lists other than the four archives"
