@@ -332,7 +332,7 @@ func TestALinkedWorktreeIsNotAClone(t *testing.T) {
 }
 
 func TestArgumentErrorsExitTwoWithTheUsage(t *testing.T) {
-	const usage = "usage: archive-clone [--apply] [--summary <text>] <repo> <category> [<archive>]\n"
+	const usage = "usage: archive-clone [--apply] [--keep-ignored] [--summary <text>] <repo> <category> [<archive>]\n"
 	for _, tc := range []struct {
 		args   []string
 		reason string

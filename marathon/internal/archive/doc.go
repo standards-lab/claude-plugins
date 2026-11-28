@@ -1,5 +1,6 @@
 // Package archive records a local clone in an archive repository and removes
-// it: archive-clone [--apply] [--summary <text>] <repo> <category> [<archive>].
+// it: archive-clone [--apply] [--keep-ignored] [--summary <text>] <repo>
+// <category> [<archive>].
 //
 // <repo> is a clone's top-level directory, not a linked worktree. <category>
 // is one to four '/'-separated non-empty segments. <archive> defaults to
@@ -14,9 +15,10 @@
 // is not a git repository's top-level directory, has uncommitted changes, or
 // is on a detached HEAD; an entry with no summary; and an entry that would
 // take its category file past 2,000 lines, naming the second-level heading to
-// move into a file of its own. It prints every refusal that applies, each
-// naming its fix, then lists the clone's ignored files, which don't refuse
-// it, and the verdict.
+// move into a file of its own. With --keep-ignored it also refuses an archive
+// whose .gitignore doesn't list .stash/, and a stash directory that already
+// exists. It prints every refusal that applies, each naming its fix, then
+// lists the clone's ignored files, which don't refuse it, and the verdict.
 //
 // The entry goes in the archive file named for the category's first segment,
 // under nested headings at levels two to four for the rest, each matched
@@ -25,10 +27,16 @@
 // and the summary: --summary, or else the remote's description. A passing
 // run then prints, or with --apply takes, its steps in order: create a
 // missing archive with git init and a .gitignore that lists .stash/, with
-// every line it adds; write the entry, with every line it adds; commit only
-// those files; push the archive when it has a remote, or else warn that the
-// record lives only on this disk; and remove the clone. A failed push stops
-// before the removal.
+// every line it adds; write the entry, with every line it adds; with
+// --keep-ignored, copy the clone's ignored files into the archive's ignored
+// .stash/<category>/<repo>/, listing each ignored file or each ignored
+// directory with its file count; commit only the archive's files; push the
+// archive when it has a remote, or else warn that the record lives only on
+// this disk; and remove the clone. A failed push stops before the removal.
+//
+// The copy keeps relative paths and file modes, copies symlinks as links, and
+// leaves out .git and every node_modules/, bin/, dist/ and .build/ directory.
+// Without --keep-ignored, the ignored files go with the clone.
 //
 // The package exports:
 //

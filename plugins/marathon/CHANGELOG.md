@@ -12,7 +12,7 @@ with `**Extension contract:**`, so an agent checking an extension's floor can sc
 ### Added
 
 - **archive-clone** (`bin/archive-clone`, `marathon/internal/archive`).
-  `archive-clone [--apply] [--summary <text>] <repo> <category> [<archive>]` records a local clone
+  `archive-clone [--apply] [--keep-ignored] [--summary <text>] <repo> <category> [<archive>]` records a local clone
   in an archive repository and removes it, as a dry run by default that lists every line and step.
   After `git fetch --all --prune` it refuses a clone with uncommitted changes, untracked files,
   stashes, commits on no remote-tracking ref, linked worktrees, local tags missing from the
@@ -21,7 +21,9 @@ with `**Extension contract:**`, so an agent checking an extension's floor can sc
   (`--summary`, or else the remote's GitHub description), in the file named for the category's
   first segment under sorted headings for the rest, capped at 2,000 lines a file. `--apply`
   creates a missing archive with `git init`, commits the entry, pushes the archive when it has a
-  remote, and removes the clone; a failed push keeps the clone.
+  remote, and removes the clone; a failed push keeps the clone. `--keep-ignored` first copies the
+  clone's ignored files, links kept as links, into the archive's ignored
+  `.stash/<category>/<repo>/`, leaving out `.git`, `node_modules/`, `bin/`, `dist/` and `.build/`.
 - **lint-references finds the coordinator** (`marathon/internal/references`,
   `skills/marathon/mechanics/configuration.md`). A workspace member outside the workspace directory
   names the coordinator's directory with `[project] coordinator` in its `.claude/marathon.toml`, as

@@ -259,7 +259,14 @@ func (c clone) ignored() ([]string, error) {
 		}
 	}
 	slices.Sort(paths)
-	return paths, nil
+	collapsed := paths[:0]
+	for _, path := range paths {
+		if n := len(collapsed); n == 0 || !strings.HasSuffix(collapsed[n-1], "/") ||
+			!strings.HasPrefix(path, collapsed[n-1]) {
+			collapsed = append(collapsed, path)
+		}
+	}
+	return collapsed, nil
 }
 
 func plural(n int, one, many string) string {

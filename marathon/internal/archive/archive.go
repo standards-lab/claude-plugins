@@ -11,16 +11,17 @@ import (
 	"time"
 )
 
-const usage = "usage: archive-clone [--apply] [--summary <text>] <repo> <category> [<archive>]"
+const usage = "usage: archive-clone [--apply] [--keep-ignored] [--summary <text>] <repo> <category> [<archive>]"
 
 const maxCategorySegments = 4
 
 type options struct {
-	apply    bool
-	summary  string
-	repo     string
-	category string
-	archive  string
+	apply       bool
+	keepIgnored bool
+	summary     string
+	repo        string
+	category    string
+	archive     string
 }
 
 type usageError struct{ reason string }
@@ -97,6 +98,8 @@ func parse(args []string) (options, error) {
 		switch {
 		case arg == "--apply":
 			opts.apply = true
+		case arg == "--keep-ignored":
+			opts.keepIgnored = true
 		case arg == "--summary":
 			if i++; i == len(args) {
 				return opts, usageError{"--summary needs a value"}
@@ -178,6 +181,14 @@ func (a Archiver) archive(opts options, out *reporter) (bool, error) {
 		return false, err
 	}
 	refusals = append(refusals, storeRefusals...)
+	target := stashTarget(opts)
+	if opts.keepIgnored {
+		stashRefusals, err := s.stashRefusals(target)
+		if err != nil {
+			return false, err
+		}
+		refusals = append(refusals, stashRefusals...)
+	}
 	var e entry
 	var edit fileEdit
 	if remote != "" {
@@ -216,7 +227,20 @@ func (a Archiver) archive(opts options, out *reporter) (bool, error) {
 	if len(refusals) != 0 {
 		return true, nil
 	}
-	return false, record(opts, s, e, edit, out)
+	p := plan{store: s, entry: e, edit: edit}
+	if opts.keepIgnored {
+		if p.stash, err = c.stash(target, ignored); err != nil {
+			return false, err
+		}
+	}
+	return false, record(opts, p, out)
+}
+
+type plan struct {
+	store store
+	entry entry
+	edit  fileEdit
+	stash stash
 }
 
 func (a Archiver) summary(given, remote string) (string, *refusal) {
@@ -243,7 +267,8 @@ func tooLong(edit fileEdit) refusal {
 	return refusal{what, fmt.Sprintf("move %q into a file of its own", edit.largestH2)}
 }
 
-func record(opts options, s store, e entry, edit fileEdit, out *reporter) error {
+func record(opts options, p plan, out *reporter) error {
+	s, e, edit := p.store, p.entry, p.edit
 	st := stepper{apply: opts.apply, out: out}
 	var paths []string
 	if !s.exists {
@@ -260,6 +285,15 @@ func record(opts options, s store, e entry, edit fileEdit, out *reporter) error 
 		return err
 	}
 	paths = append(paths, edit.rel)
+	if n := len(p.stash.files); n != 0 {
+		count := fmt.Sprintf("%d ignored %s to %s", n, plural(n, "file", "files"), p.stash.dir)
+		if err := st.step("copy "+count, "copied "+count, func() error { return p.stash.copy(opts.repo) }); err != nil {
+			return err
+		}
+		for _, l := range p.stash.listing {
+			out.printf("  %s\n", l)
+		}
+	}
 	message := fmt.Sprintf("Archive %s as %s", e.name, opts.category)
 	committed := fmt.Sprintf("%s in %s: %s", strings.Join(paths, ", "), s.dir, message)
 	if err := st.step("commit "+committed, "committed "+committed,
