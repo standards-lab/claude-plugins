@@ -40,8 +40,8 @@
 //
 // The workspace coordinator is --workspace, or else the directory the clone's
 // [project] coordinator key names in its .claude/marathon.toml, read as
-// lint-references reads it. A coordinator that isn't one is refused; with
-// neither, the run says so in one line and skips the catalog. When the
+// lint-references reads it. A directory named either way that isn't a
+// coordinator is refused; with neither, the run says so in one line and skips the catalog. When the
 // clone's remote is catalogued in the coordinator's references.toml, the run
 // refuses while the repository's key is a workspace member, naming each list
 // that holds it. Otherwise, after removing the clone, it sets archived = true

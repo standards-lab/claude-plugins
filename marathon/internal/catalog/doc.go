@@ -12,8 +12,8 @@
 //
 // A remote matches a catalog entry's after both drop their scheme, user, and
 // .git suffix, so an ssh and an https URL of one repository match. Every edit
-// changes one line and keeps every other byte, comments, order, and
-// alignment among them; the TOML parser reads the files but never writes
+// changes one line and keeps every other byte, including comments, key
+// order, and alignment; the TOML parser reads the files but never writes
 // them.
 //
 // The package exports:

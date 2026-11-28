@@ -14,7 +14,8 @@ The workspace coordinator keeps three files:
   references, and prior work.
 
 The contract between the files is stated in the header of `standards-lab/references.toml`.
-marathon itself never mentions the catalog.
+marathon's `catalog` package (`marathon/internal/catalog`) reads the catalog and makes the edits
+`archive-clone` needs: it marks an archived repository's entry and deletes its local paths.
 
 ## Why it generalizes
 
@@ -27,8 +28,9 @@ roadmap's shape, data files with a schema, but owned by an extension.
 
 The extension owns the three files and resolves them the way marathon resolves its roadmap
 manifest: at the coordinator in a workspace, or in the project itself when it is standalone. It
-enforces the file contract: keys join the files, a location is never duplicated between the two
-TOML files, and the local file stays gitignored. It prescribes nothing about what a workspace
+takes over the `catalog` package as its first piece, and it enforces the file contract: keys join
+the files, a location is never duplicated between the two TOML files, and the local file stays
+gitignored. It prescribes nothing about what a workspace
 catalogs.
 
 ## Open questions

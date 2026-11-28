@@ -18,25 +18,28 @@ moves from `.claude/` to `.agent/`.
 
 - **archive-clone archives a local clone** (`bin/archive-clone`, `marathon/internal/archive`).
   `archive-clone [--apply] [--keep-ignored] [--summary <text>] [--workspace <dir>] <repo>
-  <category> [<archive>]` records a local clone in an archive repository and removes it, as a dry
-  run by default that lists every line and step.
-  After `git fetch --all --prune` it refuses a clone with uncommitted changes, untracked files,
+  <category> [<archive>]` records a local clone in an archive repository and removes it. Without
+  `--apply` it is a dry run, which lists every line it would write and every step it would take.
+  After `git fetch --all --prune`, it refuses a clone with uncommitted changes, untracked files,
   stashes, commits on no remote-tracking ref, linked worktrees, local tags missing from the
-  remote, or no remote, reporting every refusal with its fix, and lists the clone's ignored files.
-  The entry links the clone's name to its remote, with the date, its former path and a summary
-  (`--summary`, or else the remote's GitHub description), in the file named for the category's
-  first segment under sorted headings for the rest, capped at 2,000 lines a file. `--apply`
-  creates a missing archive with `git init`, commits the entry, pushes the archive when it has a
-  remote, and removes the clone; a failed push keeps the clone, and a rerun pushes the entry
-  already committed instead of adding another. `--keep-ignored` first copies the clone's ignored
-  files, links kept as links, into the archive's ignored `.stash/<category>/<repo>/`, leaving out
-  `.git`, `node_modules/`, `bin/`, `dist/` and `.build/`.
-  The workspace coordinator comes from `--workspace`, or else the clone's `[project] coordinator`
-  key (`marathon/internal/catalog`). A clone whose remote matches a `references.toml` entry is
-  refused while its key is in `[workspace] order` or a roadmap goal's `root` or `repos`; otherwise,
-  after the removal, the entry gains `archived = true` and loses its `references.local.toml` line
-  and `[workspace.paths]` entry, each a one-line edit left uncommitted. With no coordinator the
-  catalog is skipped, and the output says so.
+  remote, or no remote. It reports every refusal with its fix, then lists the clone's ignored
+  files.
+  The entry goes in the archive file named for the category's first segment, under sorted
+  headings for the remaining segments, and no file grows past 2,000 lines. It links the clone's
+  name to its remote and gives the date, the clone's former path, and a summary: `--summary`, or
+  else the remote's GitHub description. `--apply` creates a missing archive with `git init`,
+  commits the entry, pushes the archive when it has a remote, and removes the clone. A failed push
+  keeps the clone, and a rerun pushes the entry already committed instead of adding another.
+  `--keep-ignored` first copies the clone's ignored files into the archive's ignored
+  `.stash/<category>/<repo>/`, keeping symlinks as links and leaving out `.git`, `node_modules/`,
+  `bin/`, `dist/` and `.build/`.
+  The workspace coordinator is the directory `--workspace` names, or else the clone's
+  `[project] coordinator` key, and the `marathon/internal/catalog` package edits its catalog. A
+  clone whose remote matches a `references.toml` entry is refused while its key is in
+  `[workspace] order` or a roadmap goal's `root` or `repos`. Otherwise, after the removal, the
+  entry gains `archived = true` and loses its `references.local.toml` line and `[workspace.paths]`
+  entry, each a one-line edit left uncommitted. With no coordinator, the run skips the catalog and
+  says so.
 - **lint-references finds the coordinator** (`marathon/internal/references`,
   `skills/marathon/mechanics/configuration.md`). A workspace member outside the workspace directory
   names the coordinator's directory with `[project] coordinator` in its `.claude/marathon.toml`, as
