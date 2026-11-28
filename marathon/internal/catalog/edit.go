@@ -95,7 +95,8 @@ var archivedFalse = regexp.MustCompile(`^(\s*(?:archived|"archived"|'archived')\
 // MarkArchived returns the edit that sets archived = true in key's
 // [repos.<key>] table of references.toml: it turns archived = false to true,
 // or else adds the line after the table's last line that isn't blank or a
-// comment, with its = aligned to the table's last key's. It returns no edit when archived is already true.
+// comment, with its = aligned to the table's last key's. It returns no edit
+// when archived is already true.
 func (c Coordinator) MarkArchived(key string) ([]Edit, error) {
 	name := filepath.Join(c.Dir, referencesFile)
 	var parsed struct {
