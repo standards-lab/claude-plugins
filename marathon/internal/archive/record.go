@@ -40,6 +40,7 @@ type fileEdit struct {
 	created   bool
 	lines     []line
 	largestH2 string
+	recorded  bool
 }
 
 func (f fileEdit) content() string {
@@ -75,7 +76,7 @@ func (s store) edit(category string, e entry) (fileEdit, error) {
 		content = string(data)
 	}
 	root := parseSections(content)
-	root.insert(segments, e)
+	f.recorded = root.insert(segments, e)
 	f.lines = root.render(nil)
 	largest := 0
 	root.walk(func(s *section) {
@@ -118,7 +119,7 @@ func heading(text string) (int, string, bool) {
 	return level, strings.TrimSpace(text[level:]), true
 }
 
-func (s *section) insert(segments []string, e entry) {
+func (s *section) insert(segments []string, e entry) bool {
 	container := s
 	if i := slices.IndexFunc(s.children, func(c *section) bool { return c.level == 1 }); i >= 0 {
 		container = s.children[i]
@@ -128,7 +129,11 @@ func (s *section) insert(segments []string, e entry) {
 	for i, segment := range segments[1:] {
 		container = container.child(i+2, segment)
 	}
+	if slices.ContainsFunc(container.body, func(l line) bool { return entryURL(l.text) == e.url }) {
+		return true
+	}
 	container.insertEntry(e)
+	return false
 }
 
 func (s *section) child(level int, title string) *section {
@@ -213,6 +218,18 @@ func entryName(text string) (string, bool) {
 	}
 	name, _, ok := strings.Cut(rest, "](")
 	return name, ok
+}
+
+func entryURL(text string) string {
+	if _, ok := entryName(text); !ok {
+		return ""
+	}
+	_, rest, _ := strings.Cut(text, "](")
+	url, _, ok := strings.Cut(rest, ")")
+	if !ok {
+		return ""
+	}
+	return url
 }
 
 func isEntry(text string) bool {

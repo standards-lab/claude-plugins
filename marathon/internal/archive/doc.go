@@ -33,6 +33,10 @@
 // directory with its file count; commit only the archive's files; push the
 // archive when it has a remote, or else warn that the record lives only on
 // this disk; and remove the clone. A failed push stops before the removal.
+// When the deepest heading already holds an entry linking the same remote,
+// as after a failed push, the run says the archive already records it,
+// writes and commits no entry, and goes on to the push, the removal and the
+// catalog.
 //
 // The workspace coordinator is --workspace, or else the directory the clone's
 // [project] coordinator key names in its .claude/marathon.toml, read as

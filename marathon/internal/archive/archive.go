@@ -218,7 +218,7 @@ func (a Archiver) archive(opts options, out *reporter) (bool, error) {
 			if edit, err = s.edit(opts.category, e); err != nil {
 				return false, err
 			}
-			if len(edit.lines) > maxFileLines {
+			if !edit.recorded && len(edit.lines) > maxFileLines {
 				refusals = append(refusals, tooLong(edit))
 			}
 		}
@@ -300,10 +300,14 @@ func record(opts options, p plan, out *reporter) error {
 		}
 		paths = append(paths, ignore.rel)
 	}
-	if err := st.write(s, edit); err != nil {
-		return err
+	if edit.recorded {
+		out.printf("%s already records %s, so no entry is written or committed\n", filepath.Join(s.dir, edit.rel), e.url)
+	} else {
+		if err := st.write(s, edit); err != nil {
+			return err
+		}
+		paths = append(paths, edit.rel)
 	}
-	paths = append(paths, edit.rel)
 	if n := len(p.stash.files); n != 0 {
 		count := fmt.Sprintf("%d ignored %s to %s", n, plural(n, "file", "files"), p.stash.dir)
 		if err := st.step("copy "+count, "copied "+count, func() error { return p.stash.copy(opts.repo) }); err != nil {
@@ -313,11 +317,13 @@ func record(opts options, p plan, out *reporter) error {
 			out.printf("  %s\n", l)
 		}
 	}
-	message := fmt.Sprintf("Archive %s as %s", e.name, opts.category)
-	committed := fmt.Sprintf("%s in %s: %s", strings.Join(paths, ", "), s.dir, message)
-	if err := st.step("commit "+committed, "committed "+committed,
-		func() error { return s.commit(message, paths) }); err != nil {
-		return err
+	if len(paths) != 0 {
+		message := fmt.Sprintf("Archive %s as %s", e.name, opts.category)
+		committed := fmt.Sprintf("%s in %s: %s", strings.Join(paths, ", "), s.dir, message)
+		if err := st.step("commit "+committed, "committed "+committed,
+			func() error { return s.commit(message, paths) }); err != nil {
+			return err
+		}
 	}
 	if s.remote == "" {
 		out.printf("warning: %s has no remote; the record lives only on this disk\n", s.dir)

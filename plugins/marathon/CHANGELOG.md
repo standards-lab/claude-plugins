@@ -27,9 +27,10 @@ moves from `.claude/` to `.agent/`.
   (`--summary`, or else the remote's GitHub description), in the file named for the category's
   first segment under sorted headings for the rest, capped at 2,000 lines a file. `--apply`
   creates a missing archive with `git init`, commits the entry, pushes the archive when it has a
-  remote, and removes the clone; a failed push keeps the clone. `--keep-ignored` first copies the
-  clone's ignored files, links kept as links, into the archive's ignored
-  `.stash/<category>/<repo>/`, leaving out `.git`, `node_modules/`, `bin/`, `dist/` and `.build/`.
+  remote, and removes the clone; a failed push keeps the clone, and a rerun pushes the entry
+  already committed instead of adding another. `--keep-ignored` first copies the clone's ignored
+  files, links kept as links, into the archive's ignored `.stash/<category>/<repo>/`, leaving out
+  `.git`, `node_modules/`, `bin/`, `dist/` and `.build/`.
   The workspace coordinator comes from `--workspace`, or else the clone's `[project] coordinator`
   key (`marathon/internal/catalog`). A clone whose remote matches a `references.toml` entry is
   refused while its key is in `[workspace] order` or a roadmap goal's `root` or `repos`; otherwise,

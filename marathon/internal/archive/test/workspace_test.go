@@ -269,6 +269,21 @@ func TestAnEntryAlreadyArchivedKeepsItsTable(t *testing.T) {
 	w.assertFile("references.toml", w.files["references.toml"])
 }
 
+func TestACatalogThatAlreadyRecordsTheArchiveSaysSo(t *testing.T) {
+	c := newClone(t)
+	w := c.newCoordinator()
+	w.change("references.toml", "# Kept", "archived = true\n# Kept")
+	w.change(".claude/marathon.toml", workspacePathLine+"\n", "")
+	w.files["references.local.toml"] = strings.Replace(localFile, localLine+"\n", "", 1)
+	c.WriteBeside("coordinator/references.local.toml", w.files["references.local.toml"])
+	code, lines, stderr := c.Run(c.command("--apply", "--workspace", w.dir))
+	want := "the catalog of " + w.dir + " already records repo as archived"
+	if code != 0 || stderr != "" || lines[len(lines)-1] != want || lines[len(lines)-2] != "removed "+c.Root {
+		t.Errorf("got (%d, %q, %q), want the last lines the removal and %q", code, lines, stderr, want)
+	}
+	w.assertUnchanged()
+}
+
 func TestAMissingLocalFileOrLineIsNoError(t *testing.T) {
 	for name, prepare := range map[string]func(w coordinator){
 		"file": func(w coordinator) {

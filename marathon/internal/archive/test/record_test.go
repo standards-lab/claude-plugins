@@ -325,6 +325,68 @@ func TestAFailedPushKeepsTheClone(t *testing.T) {
 	c.assertCloneKept()
 }
 
+func (c clone) failPush() string {
+	c.t.Helper()
+	c.initArchive(nil)
+	bare := c.addArchiveRemote()
+	hook := filepath.Join(bare, "hooks", "pre-receive")
+	if err := os.WriteFile(hook, []byte("#!/bin/sh\nexit 1\n"), 0o755); err != nil {
+		c.t.Fatal(err)
+	}
+	if code, _, _ := c.Run(c.command("--apply")); code != 1 {
+		c.t.Fatalf("the first run got exit %d, want the failed push", code)
+	}
+	if err := os.Remove(hook); err != nil {
+		c.t.Fatal(err)
+	}
+	return bare
+}
+
+func (c clone) alreadyRecorded() string {
+	return c.archivePath("tools.md") + " already records " + c.remote + ", so no entry is written or committed"
+}
+
+func TestARerunAfterAFailedPushPushesTheEntryAndRemovesTheClone(t *testing.T) {
+	c := newClone(t)
+	bare := c.failPush()
+	c.AssertResult(c.command("--apply"), 0, c.applied(), noCoordinator, c.passes(),
+		c.alreadyRecorded(),
+		"pushed "+c.archiveDir()+" to origin",
+		"removed "+c.Root)
+	c.assertFile("tools.md", "# tools\n\n## go\n\n"+c.entry()+"\n")
+	if got := c.gitOutput(bare, "log", "--format=%s", "main"); got != "Archive repo as "+category {
+		t.Errorf("the archive's remote holds %q", got)
+	}
+	c.assertCloneGone()
+}
+
+func TestADryRunOfARerunAfterAFailedPushWritesNoEntry(t *testing.T) {
+	c := newClone(t)
+	c.failPush()
+	c.AssertResult(c.command(), 0, c.dryRun(), noCoordinator, c.passes(),
+		c.alreadyRecorded(),
+		"would push "+c.archiveDir()+" to origin",
+		"would remove "+c.Root)
+	c.assertFile("tools.md", "# tools\n\n## go\n\n"+c.entry()+"\n")
+	c.assertCloneKept()
+}
+
+func TestTheSameRemoteUnderAnotherHeadingIsANewEntry(t *testing.T) {
+	c := newClone(t)
+	other := "- [repo](" + c.remote + ") · 2026-01-01 · `p` · s"
+	c.initArchive(map[string]string{"tools.md": "# tools\n\n## rust\n\n" + other + "\n"})
+	c.AssertResult(c.command("--apply"), 0, c.applied(), noCoordinator, c.passes(),
+		"changed "+c.archivePath("tools.md"),
+		"  3 + ## go",
+		"  4 +",
+		"  5 + "+c.entry(),
+		"  6 +",
+		"committed tools.md in "+c.archiveDir()+": Archive repo as "+category,
+		"warning: "+c.archiveDir()+" has no remote; the record lives only on this disk",
+		"removed "+c.Root)
+	c.assertFile("tools.md", "# tools\n\n## go\n\n"+c.entry()+"\n\n## rust\n\n"+other+"\n")
+}
+
 func TestAnArchiveWithUncommittedChangesRefuses(t *testing.T) {
 	c := newClone(t)
 	c.initArchive(map[string]string{"tools.md": "# tools\n"})
