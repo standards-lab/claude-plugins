@@ -7,13 +7,19 @@ GitHub releases the tags cut.
 An entry that changes the extension contract (`skills/marathon/references/extensions.md`) starts
 with `**Extension contract:**`, so an agent checking an extension's floor can scan for it.
 
-## Unreleased
+## v0.25.0
+
+`archive-clone` records a local clone in an archive repository and removes it, once nothing in it
+exists only on this disk. `lint-references` finds a workspace coordinator outside the workspace
+directory, a shipped session ends with the next session's prompt, and the agent's working state
+moves from `.claude/` to `.agent/`.
 
 ### Added
 
-- **archive-clone** (`bin/archive-clone`, `marathon/internal/archive`).
-  `archive-clone [--apply] [--keep-ignored] [--summary <text>] [--workspace <dir>] <repo> <category> [<archive>]` records a local clone
-  in an archive repository and removes it, as a dry run by default that lists every line and step.
+- **archive-clone archives a local clone** (`bin/archive-clone`, `marathon/internal/archive`).
+  `archive-clone [--apply] [--keep-ignored] [--summary <text>] [--workspace <dir>] <repo>
+  <category> [<archive>]` records a local clone in an archive repository and removes it, as a dry
+  run by default that lists every line and step.
   After `git fetch --all --prune` it refuses a clone with uncommitted changes, untracked files,
   stashes, commits on no remote-tracking ref, linked worktrees, local tags missing from the
   remote, or no remote, reporting every refusal with its fix, and lists the clone's ignored files.

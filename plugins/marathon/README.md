@@ -86,6 +86,8 @@ session's PATH and each repository pins in its `mise.toml`: `lint-context`, whic
 and `roadmap/` to their file kinds, word budgets, and shapes and resolves relative links, and
 `lint-references`, which resolves the markdown references in comments (see
 [`mechanics/configuration.md`](./skills/marathon/mechanics/configuration.md)).
+marathon also ships `archive-clone`, which archives a local clone into a sharded archive repository
+after checking that nothing exists only on this disk.
 Two commands are optional: a read-only `currency` command, which reports what trails its latest
 release, and a release `gate` command, such as a plugin's eval suite, which SHIP runs before each
 tag. On a code project a slice adds behavior with its tests; on a context project a slice is the
