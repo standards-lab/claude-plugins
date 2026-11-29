@@ -103,7 +103,7 @@ Two-way: no public API change and no tag; the moves ride each module's next feat
 
 ## Progress
 
-slices 0/6 committed · standards — · spec — · editor —
+slices 6/6 committed · standards ✓ · spec ✓ (1 gap round) · editor ✓
 
 ## Decisions
 
@@ -144,6 +144,12 @@ slices 0/6 committed · standards — · spec — · editor —
 - docproc: a system tool's git-ignored build output stays in its `.state/`, apart from
   `.agent/state/`.
 - docproc: CI runs the check's step scripts directly, never under `MISE_ENV=agent`.
+- docproc: a test that reads another package's fixtures after the move to `test/` names them
+  through a helper that resolves from the module root and fails on a missing file, as docproc's
+  `internal/tooltest.Testdata` does, never through a `../` path.
+- docproc: each Go module's changelog records the layout move under Unreleased, even with no API
+  change, as core's did; a changelog scoped to an output contract, such as a system tool's, and
+  the marathon pin take no entry.
 
 ## Pending edits
 
