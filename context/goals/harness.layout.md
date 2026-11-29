@@ -13,7 +13,7 @@
 5. [x] templates
 6. [x] architecture
 7. [x] capstones
-8. [ ] core
+8. [x] core
 9. [ ] docproc
 10. [ ] libraries
 11. [ ] go-ai
@@ -42,7 +42,7 @@
   untested under mise-action. webappgen's starter templates follow the same rule if their copy
   also drops the bits.
 - templates: a template's generated subtree ships its own Claude settings holding only
-  `MISE_ENV=agent` in `env`.
+  `MISE_ENV=agent` in `env`; webappgen's starter templates follow it.
 - templates: a repository no active goal is rooted in swaps the `.claude/briefs/` ignore line for
   `.agent/state/` when it takes the layout.
 - capstones: an active goal's root makes the same swap when its `.claude/briefs/` is empty.
@@ -54,6 +54,8 @@
   follow it. Rejected: pointing its tools at the root `.agent/` through `../`.
 - capstones: the git-ignored `bin/` holds Go Elemental's build output; a repository with no
   build, such as capstone-data-intelligence, may track person-facing commands in `bin/`.
+- core: go-cli-sdk and go-observability take the shared `scripts/currency.sh`, which moves action
+  pins and honors `HOLDS`, in `libraries`.
 
 ## Pending edits
 
@@ -95,3 +97,10 @@
   repository.
 - coordinator · `context/naming.md`, "Capstones": add that a capstone's `.claude/marathon.toml`
   names the coordinator, `coordinator = "~/architecture/standards-lab"` under `[project]`.
+- coordinator · roadmap/sqlate-test-tier.toml: drop the check's missing `-tags integration` on
+  vet, fix, and lint from its summary; task `core` fixed it.
+- coordinator · roadmap: a backlog goal for go-core's sleep-based tests
+  (`reactor/test/wake_test.go`'s `settle()`, `lifecycle/test/monitored_test.go`,
+  `reactor/test/reactor_test.go`), which wait with fixed sleeps where tests-and-docs.md,
+  "Integration toolkits and harness rules", says a stall is a finding, never a sleep;
+  roadmap/index.toml: add it to `backlog`.
