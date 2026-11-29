@@ -17,7 +17,7 @@
 9. [x] docproc
 10. [x] libraries
 11. [x] go-ai
-12. [ ] messaging
+12. [x] messaging
 13. [ ] docinfer
 14. [ ] web
 15. [ ] webappgen
@@ -71,16 +71,18 @@
 - libraries: go-web-sdk's draft-revision check is a separate script its `currency` task runs after
   the shared `scripts/currency.sh`, which stays identical across repositories. Rejected: forking
   the shared script.
-- libraries: go-database `sweep`'s `Handle` stays in `export_test.go` as a clock hook: the
-  exported `Start` path ticks only on real time. Rejected: moving the cycle into a module-internal
-  package.
-- go-ai: the root's `SetJitter` stays in `export_test.go` as a clock hook: the jitter is the wait
-  itself, the one timing synctest's fake clock can't fix. Rejected: a module-internal backoff
-  package, which splits `Client` for the tests' sake, and a jitter field in `Options`, which is
-  test-only public API.
 - go-ai: a step script given gate names, as the agent's `test`, `vet`, and `lint` tasks give
   `scripts/check/go.sh`, runs only those gates and skips a repository's own pre-gate, such as
   go-ai's go-core-only requirement check, which the full step always runs.
+- messaging: go-messaging `memory`'s `AppendRaw` and `LoseExtension` stay in `export_test.go`
+  beside its clock hooks: each injects a fault a real broker produces that no public call can.
+  Rejected: a module-internal broker package, which splits the provider for two hooks, and
+  public test-only API.
+- messaging: an `examples/` module puts each scenario in its own `main` package directory, as
+  blobfs's `examples/azureblob`, never at the module root.
+- messaging: the Go step's `build` gate runs `go build -o /dev/null ./...` in a repository with
+  an `examples` module of one scenario: there `./...` matches one `main` package, and `go build`
+  writes its binary into the module, where the name collides with the scenario's directory.
 
 ## Pending edits
 
@@ -139,3 +141,15 @@
 - coordinator · roadmap: backlog note: go-ai's `tools/infer/integration/harness.go` reads the root
   module's `integration/testdata` through `../../../` and fails when the tree is absent, where
   tests-and-docs.md, "The unit tier", says such a test skips.
+- architecture · tests-and-docs.md, the `export_test.go` exception: it also admits a hook that
+  injects a fault the API can't produce, beside a clock or a probe.
+- coordinator · roadmap: backlog notes: the shared `scripts/currency.sh` doesn't report Go tool
+  modules such as `sqlate/sqlint`; go-messaging's compose tasks `up` and `down` take no group;
+  go-messaging `memory/test`'s `TestLateOutcomeIgnored` waits a fixed 200ms before asserting no
+  third call, where tests-and-docs.md says a stall is a finding, never a sleep.
+- architecture · release-and-ci.md, "One check per repository": the build gate is
+  `go build -o /dev/null ./...`, in place of "`go build ./...` matches several packages, so it
+  writes no binary", which is false for a module whose `./...` matches one `main` package.
+- architecture · topology-and-naming.md, "Module layout per tier": each scenario of an
+  `examples/` module sits in its own `main` package directory, `examples/<scenario>`, never at
+  the module root.
