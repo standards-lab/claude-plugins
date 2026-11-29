@@ -328,13 +328,13 @@ test_each_step_runs_alone_and_reports_its_own_failures() {
   local step
   replace .claude-plugin/marketplace.json "./$extension" ./plugins/gone
   write scripts/tests/seeded.test.sh $'#!/usr/bin/env bash\nexit 1\n'
-  for step in plugins go tests; do
+  for step in plugins go lints tests; do
     run_check "scripts/check/$step.sh"
     lines=$(grep '^FAIL: ' <<<"$lines")
     case $step in
       plugins) expect 1 "FAIL: marketplace source ./plugins/gone does not resolve to a plugin;\
  point it at a directory holding .claude-plugin/plugin.json" ;;
-      go) expect 0 ;;
+      go | lints) expect 0 ;;
       tests) expect 1 "FAIL: scripts/tests failed; $rerun" ;;
     esac
   done

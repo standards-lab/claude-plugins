@@ -23,7 +23,7 @@ The judgement calls the standards-reviewer applies to claude-plugins, beyond wha
 - `architecture/standards/go-elemental/principles/dependencies.md`: the `marathon/` module takes the standard library plus `github.com/BurntSushi/toml` only.
 - `architecture/standards/go-elemental/principles/construction-and-execution.md`: every exported function and type under `marathon/`.
 - `architecture/standards/go-elemental/principles/tests-and-docs.md`: the `marathon/` packages' external test packages and their `doc.go` inventories.
-- `architecture/standards/go-elemental/principles/release-and-ci.md`: the Go check `scripts/check.sh` runs over `marathon/` with the tools `mise.toml` pins, and CI's one `check` job.
+- `architecture/standards/go-elemental/principles/release-and-ci.md`: the Go check `scripts/check.sh` runs over `marathon/` with the tools `mise.toml` pins, and CI's jobs skipped by path behind the `ci` gate job.
 - release-and-ci's "Tasks" `build` target, the root `bin/`, doesn't apply: marathon's local build stays at `plugins/marathon/.build/`, beside the plugin's `bin/` shims that find it.
 - release-and-ci's "Tasks" `upgrade` doesn't apply: the currency report lists GitHub Action pins and mise tools, and no tool upgrades them in one step.
 - `architecture/standards/go-elemental/principles/cli-applications.md`, `domain-files.md`, and `lifecycle-and-context.md` don't apply: marathon's tools don't build on go-cli-sdk.

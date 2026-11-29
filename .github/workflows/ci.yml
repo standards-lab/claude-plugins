@@ -10,7 +10,26 @@ env:
   MISE_ENV: ci
 
 jobs:
-  check:
+  changes:
+    runs-on: ubuntu-latest
+    outputs:
+      code: ${{ steps.filter.outputs.code }}
+    steps:
+      - uses: actions/checkout@v7.0.1
+
+      - id: filter
+        uses: dorny/paths-filter@v4.0.3
+        with:
+          filters: |
+            code:
+              - 'marathon/**'
+              - 'plugins/**'
+              - 'scripts/**'
+              - 'mise.toml'
+              - 'mise.ci.toml'
+              - '.github/workflows/ci.yml'
+
+  context:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7.0.1
@@ -18,5 +37,41 @@ jobs:
       - name: Install the tools mise.toml and mise.ci.toml pin
         uses: jdx/mise-action@v5.4.0
 
-      - name: Repository consistency checks
-        run: mise run check
+      - name: Plugin consistency
+        run: bash scripts/check/plugins.sh
+
+      - name: lint-context and lint-references
+        run: bash scripts/check/lints.sh
+
+  code:
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7.0.1
+
+      - name: Install the tools mise.toml and mise.ci.toml pin
+        uses: jdx/mise-action@v5.4.0
+
+      - name: Go check over marathon/
+        run: bash scripts/check/go.sh
+
+      - name: Tests in scripts/tests
+        run: bash scripts/check/tests.sh
+
+  ci:
+    if: always()
+    needs: [changes, context, code]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Fail if a needed job failed or was cancelled
+        env:
+          RESULTS: ${{ join(needs.*.result, ' ') }}
+        run: |
+          echo "ci: needed jobs' results: $RESULTS"
+          for result in $RESULTS; do
+            case "$result" in
+              success | skipped) ;;
+              *) echo "ci: a needed job's result is $result"; exit 1 ;;
+            esac
+          done

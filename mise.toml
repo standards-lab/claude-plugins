@@ -7,7 +7,7 @@ golangci-lint = "2.15.0"
 node = "26.13.1"
 
 [tasks.check]
-description = "Run the repository's check: the plugins' consistency, the Go check over marathon/, and the tests in scripts/tests"
+description = "Run the repository's check: the plugins' consistency, the Go check over marathon/, lint-context and lint-references, and the tests in scripts/tests"
 run = "scripts/check.sh"
 
 [tasks.currency]

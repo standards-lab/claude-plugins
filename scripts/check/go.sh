@@ -1,13 +1,10 @@
 #!/usr/bin/env bash
 # The check's Go step: the Go module in marathon/ passes the Go check (build, vet, gofmt, go fix,
-# go mod tidy, go test -race, and golangci-lint, with GOWORK=off), and lint-context and
-# lint-references, built from marathon/ by scripts/build.sh, pass on the repository.
+# go mod tidy, go test -race, and golangci-lint, with GOWORK=off).
 set -uo pipefail
 source "$(dirname "$0")/lib.sh"
 
 go_module=marathon
-tools=$(mktemp -d)
-trap 'rm -rf "$tools"' EXIT
 if command -v go >/dev/null && command -v gofmt >/dev/null && command -v golangci-lint >/dev/null; then
   export GOWORK=off
   rerun_after_output() {
@@ -33,18 +30,9 @@ if command -v go >/dev/null && command -v gofmt >/dev/null && command -v golangc
   fi
   rerun_after_output "go test -race" go test -C "$go_module" -race ./...
   rerun_after_output "golangci-lint" bash -c 'cd "$1" && golangci-lint run ./...' _ "$go_module"
-
-  if scripts/build.sh "$tools"; then
-    "$tools/lint-context" || err "lint-context failed; fix the lines above, then rerun"
-    "$tools/lint-references" || err "lint-references failed; fix the lines above, then rerun"
-  else
-    err "the $go_module/ commands do not build, so lint-context and lint-references did not" \
-      "run; fix the lines above, then rerun"
-  fi
 else
-  err "go, gofmt, or golangci-lint is not on PATH, so $go_module/ was not checked and" \
-    "lint-context and lint-references did not run; run 'mise install' and activate mise," \
-    "then rerun"
+  err "go, gofmt, or golangci-lint is not on PATH, so $go_module/ was not checked; run" \
+    "'mise install' and activate mise, then rerun"
 fi
 
 finish
