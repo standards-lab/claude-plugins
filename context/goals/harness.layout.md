@@ -11,17 +11,18 @@
 3. [x] marathon-layout
 4. [x] archive
 5. [x] templates
-6. [ ] capstones
-7. [ ] core
-8. [ ] docproc
-9. [ ] libraries
-10. [ ] go-ai
-11. [ ] messaging
-12. [ ] docinfer
-13. [ ] web
-14. [ ] webappgen
-15. [ ] service
-16. [ ] tools
+6. [ ] architecture
+7. [ ] capstones
+8. [ ] core
+9. [ ] docproc
+10. [ ] libraries
+11. [ ] go-ai
+12. [ ] messaging
+13. [ ] docinfer
+14. [ ] web
+15. [ ] webappgen
+16. [ ] service
+17. [ ] tools
 
 ## Decisions
 
@@ -56,9 +57,6 @@
   of "The goal record's Decisions hold the layout."
 - coordinator · roadmap/harness.layout.toml: task `web`'s summary adds that a package's `demo/`
   becomes `examples/` (web-components and web-foundation have a `demo/`).
-- coordinator · roadmap/harness.layout.toml: add task `architecture` (the architecture repository
-  takes the layout: ignore lines, `mise.agent.toml`, settings `env`; repos = ["architecture"])
-  after `archive` in `order`; the record's Tasks gains it at the same position.
 - coordinator · roadmap/harness.layout.toml: in the goal summary, replace "`archive` into an
   `index.md`" with "`archive-clone` into archive repositories of their own", and replace
   `[tasks.archive]`'s summary with: "`archive-clone <repo> <category> [<archive>]` records a
