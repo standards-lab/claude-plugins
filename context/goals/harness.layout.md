@@ -12,7 +12,7 @@
 4. [x] archive
 5. [x] templates
 6. [x] architecture
-7. [ ] capstones
+7. [x] capstones
 8. [ ] core
 9. [ ] docproc
 10. [ ] libraries
@@ -45,6 +45,15 @@
   `MISE_ENV=agent` in `env`.
 - templates: a repository no active goal is rooted in swaps the `.claude/briefs/` ignore line for
   `.agent/state/` when it takes the layout.
+- capstones: an active goal's root makes the same swap when its `.claude/briefs/` is empty.
+- capstones: a migrated goal's sessions pause by staying unstarted, not by leaving `active`; the
+  repository lock holds their roots from the branch's creation to its merge. Rejected: moving
+  them out of `active`, which costs two coordinator pull requests and gains nothing.
+- capstones: a project with its own toolchain embedded in a repository, such as mikoshi's `web/`,
+  keeps its own `.agent/` and `mise.agent.toml`, which its own tools check; later migrations
+  follow it. Rejected: pointing its tools at the root `.agent/` through `../`.
+- capstones: the git-ignored `bin/` holds Go Elemental's build output; a repository with no
+  build, such as capstone-data-intelligence, may track person-facing commands in `bin/`.
 
 ## Pending edits
 
@@ -80,3 +89,9 @@
   though `release-and-ci.md`, "Currency and upgrade", says `mise run upgrade` does
   (repos = ["go-web-sdk-template", "go-cli-sdk-template"]); roadmap/index.toml: add it to
   `backlog`.
+- architecture · `principles/agent-separation.md`, "The agent area": a project with its own
+  toolchain embedded in a repository, such as a service's web client, keeps its own `.agent/` and
+  agent profile, which its own tools check; the root's `.agent/` serves the rest of the
+  repository.
+- coordinator · `context/naming.md`, "Capstones": add that a capstone's `.claude/marathon.toml`
+  names the coordinator, `coordinator = "~/architecture/standards-lab"` under `[project]`.
