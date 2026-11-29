@@ -14,7 +14,7 @@
 6. [x] architecture
 7. [x] capstones
 8. [x] core
-9. [ ] docproc
+9. [x] docproc
 10. [ ] libraries
 11. [ ] go-ai
 12. [ ] messaging
@@ -56,6 +56,19 @@
   build, such as capstone-data-intelligence, may track person-facing commands in `bin/`.
 - core: go-cli-sdk and go-observability take the shared `scripts/currency.sh`, which moves action
   pins and honors `HOLDS`, in `libraries`.
+- docproc: a package whose tests reach unexported adapters through `export_test.go` moves the
+  adapters into a module-internal package the tests drive. Rejected: testing through the public
+  entry point, which loses cases no stand-in produces, and exporting them publicly, which is
+  test-only API.
+- docproc: a system tool's git-ignored build output stays in its `.state/`, apart from
+  `.agent/state/`.
+- docproc: CI runs the check's step scripts directly, never under `MISE_ENV=agent`.
+- docproc: a test that reads another package's fixtures after the move to `test/` names them
+  through a helper that resolves from the module root and fails on a missing file, as docproc's
+  `internal/tooltest.Testdata` does, never through a `../` path.
+- docproc: each Go module's changelog records the layout move under Unreleased, even with no API
+  change, as core's did; a changelog scoped to an output contract, such as a system tool's, and
+  the marathon pin take no entry.
 
 ## Pending edits
 
@@ -104,3 +117,8 @@
   `reactor/test/reactor_test.go`), which wait with fixed sleeps where tests-and-docs.md,
   "Integration toolkits and harness rules", says a stall is a finding, never a sleep;
   roadmap/index.toml: add it to `backlog`.
+- architecture · the system-tools page: a non-Go system tool's git-ignored publish and pack
+  output goes in `.state/`, apart from an agent's `.agent/state/`.
+- coordinator · roadmap: backlog notes: `go test -cover` breaks docproc's tooltest stand-ins;
+  docproc's tools/ooxml currency reports the root's marathon pin as its own; claude-plugins ships
+  `mise.ci.toml`, a second mise profile.
