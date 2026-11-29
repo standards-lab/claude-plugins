@@ -98,7 +98,7 @@ claude-plugins/
 │   └── marketplace.json         # Host manifest
 ├── .github/
 │   └── workflows/
-│       ├── ci.yml               # Runs scripts/check.sh on every push
+│       ├── ci.yml               # Runs the check's steps on push, the Go and tests steps by path
 │       └── release.yml          # Tag-triggered release automation
 ├── .gitignore                   # Editor files, local plans, eval results, build output, agent state
 ├── CLAUDE.md                    # Agent orientation: the repo is developed under marathon

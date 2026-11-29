@@ -5,11 +5,11 @@ and a release gate runs the check and the plugin's eval suite before each tag.
 
 ## Per push: the check
 
-`scripts/check.sh` runs as `mise run check`, in CI on every push and locally. It runs three steps
-in order, each runnable alone: `scripts/check/plugins.sh`, `scripts/check/go.sh`, and
-`scripts/check/tests.sh`, which an agent runs as the `check:plugins`, `check:go`, and `check:tests`
-tasks in `.agent/mise-tasks/`. Every step runs even when an earlier one fails. Together they
-check that:
+`scripts/check.sh` runs as `mise run check` locally. It runs four steps in order, each runnable
+alone: `scripts/check/plugins.sh`, `scripts/check/go.sh`, `scripts/check/lints.sh`, and
+`scripts/check/tests.sh`, which an agent runs as the `check:plugins`, `check:go`, `check:lints`,
+and `check:tests` tasks in `.agent/mise-tasks/`. Every step runs even when an earlier one fails.
+Together they check that:
 
 - each plugin's manifest version, top CHANGELOG heading, and skill `Version:` lines agree
 - each CHANGELOG release heading carries only `## vX.Y.Z` or `## Unreleased`, and no CHANGELOG
@@ -40,6 +40,11 @@ check that:
   repository
 - the tests in `scripts/tests/` pass: `node --test` files for the eval graders' patterns, and bash
   scripts for the check, the `bin/` shims, the gate, and the release build
+
+CI runs the same steps on every push, skipping by path as Go Elemental's `release-and-ci.md`
+describes. Its `context` job runs the plugins and lints steps on every push. Its `code` job runs
+the Go and tests steps only when the push changes `marathon/`, `plugins/`, `scripts/`, the mise
+files, or the workflow. The `ci` job always runs last, and fails when a job it needs failed.
 
 CI installs the exact versions that `mise.toml` and `mise.ci.toml` pin. mise reads `mise.ci.toml`
 only where `MISE_ENV=ci` is set, which CI's workflow (`.github/workflows/ci.yml`) does and a
