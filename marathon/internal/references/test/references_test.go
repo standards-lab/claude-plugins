@@ -427,3 +427,32 @@ func TestAConfigurationWithoutTheKeyChangesNothing(t *testing.T) {
 		"src/code:1: skipped architecture/principles/comments.md: "+
 			"no architecture/ in this repository or beside it")
 }
+
+func TestConfiguredCoordinatorReadsTheKeyAsRunDoes(t *testing.T) {
+	home := t.TempDir()
+	t.Setenv("HOME", home)
+	for key, want := range map[string]func(r repo) string{
+		"":                 func(repo) string { return "" },
+		"~/architecture":   func(repo) string { return filepath.Join(home, "architecture") },
+		"../coordinator":   func(r repo) string { return filepath.Join(r.Parent, "coordinator") },
+		"/abs/coordinator": func(repo) string { return "/abs/coordinator" },
+	} {
+		r := newRepo(t)
+		if key != "" {
+			r.member(key)
+		}
+		got, err := references.ConfiguredCoordinator(r.Root)
+		if err != nil || got != want(r) {
+			t.Errorf("%q: got (%q, %v), want %q", key, got, err, want(r))
+		}
+	}
+}
+
+func TestConfiguredCoordinatorFailsOnAKeyThatIsNotAPath(t *testing.T) {
+	r := newRepo(t)
+	r.write(".claude/marathon.toml", "[project]\ncoordinator = 1\n")
+	if _, err := references.ConfiguredCoordinator(r.Root); err == nil ||
+		!strings.Contains(err.Error(), "set it to the coordinator's directory") {
+		t.Errorf("got %v, want the key's fix", err)
+	}
+}

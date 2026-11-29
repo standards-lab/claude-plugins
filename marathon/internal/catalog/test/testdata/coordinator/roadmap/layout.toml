@@ -1,0 +1,15 @@
+name = "What humans read stays apart from what agents use"
+summary = '''
+Every repository takes one layout.
+'''
+repos = [
+  "plugins",
+  "go-core",
+  "capstone-alpha",
+]
+root = "plugins"
+order = ["archive"]
+
+[tasks.archive]
+name = "Archive clones"
+repos = ["plugins"]

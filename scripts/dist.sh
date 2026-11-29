@@ -2,7 +2,7 @@
 # dist builds the assets of a marathon/v<version> release into a directory, as the release workflow
 # publishes them and scripts/gate.sh cross-builds them before the tag: one archive per target,
 # marathon-<version>-<os>-<arch>.tar.gz for linux and darwin on amd64 and arm64, each holding the
-# four commands that scripts/build.sh builds, stamped with the version, at its top level, and
+# five commands that scripts/build.sh builds, stamped with the version, at its top level, and
 # SHA256SUMS, listing each archive's sha256 sum as sha256sum writes it. The names and the layout
 # are what mise's github: backend reads with version_prefix = "marathon/v" alone: it picks the
 # archive whose name carries the host's OS and architecture, and puts the directory it extracts to

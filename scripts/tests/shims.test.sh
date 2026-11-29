@@ -11,7 +11,7 @@ set -uo pipefail
 repo=$(cd "$(dirname "$0")/../.." && pwd)
 plugin_version=$(jq -r .version "$repo/plugins/marathon/.claude-plugin/plugin.json")
 release="github:standards-lab/claude-plugins[version_prefix=marathon/v]@$plugin_version"
-commands=(lint-context lint-references marathon wrap-formats)
+commands=(archive-clone lint-context lint-references marathon wrap-formats)
 failures=0
 
 fail() {

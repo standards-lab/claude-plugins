@@ -12,7 +12,7 @@ import (
 
 const stamp = "-X github.com/standards-lab/claude-plugins/marathon/internal/version.version="
 
-var commands = []string{"lint-context", "lint-references", "marathon", "wrap-formats"}
+var commands = []string{"archive-clone", "lint-context", "lint-references", "marathon", "wrap-formats"}
 
 func TestReportAnswersVersionAlone(t *testing.T) {
 	var stdout bytes.Buffer
