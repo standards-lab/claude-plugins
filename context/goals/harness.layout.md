@@ -11,7 +11,7 @@
 3. [x] marathon-layout
 4. [x] archive
 5. [x] templates
-6. [ ] architecture
+6. [x] architecture
 7. [ ] capstones
 8. [ ] core
 9. [ ] docproc
@@ -35,8 +35,6 @@
   Rejected writing them after `tools`: every migration would be reviewed against pages that
   forbid it.
 - marathon-layout: no layout lint during the migrations; review holds the layout.
-- archive: held claude-plugins' `.claude/briefs/` ignore line until the first claude-plugins
-  session on an installed marathon 0.25.0, which drops it: 0.24.1 still writes `.claude/briefs/`.
 - templates: a `gonew` template's tasks are all one-line inline tasks running step scripts
   through `bash`, with the agent tasks inline in the `agent` profile's configuration, because
   `gonew` drops executable bits and mise skips a file task that isn't executable. Rejected: file
@@ -46,7 +44,7 @@
 - templates: a template's generated subtree ships its own Claude settings holding only
   `MISE_ENV=agent` in `env`.
 - templates: a repository no active goal is rooted in swaps the `.claude/briefs/` ignore line for
-  `.agent/state/` when it takes the layout. claude-plugins keeps its hold.
+  `.agent/state/` when it takes the layout.
 
 ## Pending edits
 
