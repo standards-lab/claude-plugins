@@ -15,7 +15,7 @@
 7. [x] capstones
 8. [x] core
 9. [x] docproc
-10. [ ] libraries
+10. [x] libraries
 11. [ ] go-ai
 12. [ ] messaging
 13. [ ] docinfer
@@ -54,8 +54,6 @@
   follow it. Rejected: pointing its tools at the root `.agent/` through `../`.
 - capstones: the git-ignored `bin/` holds Go Elemental's build output; a repository with no
   build, such as capstone-data-intelligence, may track person-facing commands in `bin/`.
-- core: go-cli-sdk and go-observability take the shared `scripts/currency.sh`, which moves action
-  pins and honors `HOLDS`, in `libraries`.
 - docproc: a package whose tests reach unexported adapters through `export_test.go` moves the
   adapters into a module-internal package the tests drive. Rejected: testing through the public
   entry point, which loses cases no stand-in produces, and exporting them publicly, which is
@@ -69,6 +67,12 @@
 - docproc: each Go module's changelog records the layout move under Unreleased, even with no API
   change, as core's did; a changelog scoped to an output contract, such as a system tool's, and
   the marathon pin take no entry.
+- libraries: go-web-sdk's draft-revision check is a separate script its `currency` task runs after
+  the shared `scripts/currency.sh`, which stays identical across repositories. Rejected: forking
+  the shared script.
+- libraries: go-database `sweep`'s `Handle` stays in `export_test.go` as a clock hook: the
+  exported `Start` path ticks only on real time. Rejected: moving the cycle into a module-internal
+  package.
 
 ## Pending edits
 
@@ -121,4 +125,6 @@
   output goes in `.state/`, apart from an agent's `.agent/state/`.
 - coordinator · roadmap: backlog notes: `go test -cover` breaks docproc's tooltest stand-ins;
   docproc's tools/ooxml currency reports the root's marathon pin as its own; claude-plugins ships
-  `mise.ci.toml`, a second mise profile.
+  `mise.ci.toml`, a second mise profile; go-core and sqlate still wait on CI inside
+  `[remote] merge`, not through marathon 0.23.0's `[remote] checks` key; go-storage's container
+  tasks `up` and `down` take no group, unlike release-and-ci.md's `db:up` and `db:down`.
