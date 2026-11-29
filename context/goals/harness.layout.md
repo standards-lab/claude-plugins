@@ -16,7 +16,7 @@
 8. [x] core
 9. [x] docproc
 10. [x] libraries
-11. [ ] go-ai
+11. [x] go-ai
 12. [ ] messaging
 13. [ ] docinfer
 14. [ ] web
@@ -60,7 +60,8 @@
   test-only API.
 - docproc: a system tool's git-ignored build output stays in its `.state/`, apart from
   `.agent/state/`.
-- docproc: CI runs the check's step scripts directly, never under `MISE_ENV=agent`.
+- docproc: CI that skips jobs by path runs the check's step scripts as its steps, never under
+  `MISE_ENV=agent`; CI that skips nothing keeps its one `mise run check` job (go-ai).
 - docproc: a test that reads another package's fixtures after the move to `test/` names them
   through a helper that resolves from the module root and fails on a missing file, as docproc's
   `internal/tooltest.Testdata` does, never through a `../` path.
@@ -73,6 +74,13 @@
 - libraries: go-database `sweep`'s `Handle` stays in `export_test.go` as a clock hook: the
   exported `Start` path ticks only on real time. Rejected: moving the cycle into a module-internal
   package.
+- go-ai: the root's `SetJitter` stays in `export_test.go` as a clock hook: the jitter is the wait
+  itself, the one timing synctest's fake clock can't fix. Rejected: a module-internal backoff
+  package, which splits `Client` for the tests' sake, and a jitter field in `Options`, which is
+  test-only public API.
+- go-ai: a step script given gate names, as the agent's `test`, `vet`, and `lint` tasks give
+  `scripts/check/go.sh`, runs only those gates and skips a repository's own pre-gate, such as
+  go-ai's go-core-only requirement check, which the full step always runs.
 
 ## Pending edits
 
@@ -128,3 +136,6 @@
   `mise.ci.toml`, a second mise profile; go-core and sqlate still wait on CI inside
   `[remote] merge`, not through marathon 0.23.0's `[remote] checks` key; go-storage's container
   tasks `up` and `down` take no group, unlike release-and-ci.md's `db:up` and `db:down`.
+- coordinator · roadmap: backlog note: go-ai's `tools/infer/integration/harness.go` reads the root
+  module's `integration/testdata` through `../../../` and fails when the tree is absent, where
+  tests-and-docs.md, "The unit tier", says such a test skips.
