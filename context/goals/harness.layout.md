@@ -10,7 +10,7 @@
 2. [x] standards
 3. [x] marathon-layout
 4. [x] archive
-5. [ ] templates
+5. [x] templates
 6. [ ] capstones
 7. [ ] core
 8. [ ] docproc
@@ -36,6 +36,16 @@
 - marathon-layout: no layout lint during the migrations; review holds the layout.
 - archive: held claude-plugins' `.claude/briefs/` ignore line until the first claude-plugins
   session on an installed marathon 0.25.0, which drops it: 0.24.1 still writes `.claude/briefs/`.
+- templates: a `gonew` template's tasks are all one-line inline tasks running step scripts
+  through `bash`, with the agent tasks inline in the `agent` profile's configuration, because
+  `gonew` drops executable bits and mise skips a file task that isn't executable. Rejected: file
+  tasks with a mise `postinstall` chmod hook, which writes to the tree on every install and is
+  untested under mise-action. webappgen's starter templates follow the same rule if their copy
+  also drops the bits.
+- templates: a template's generated subtree ships its own Claude settings holding only
+  `MISE_ENV=agent` in `env`.
+- templates: a repository no active goal is rooted in swaps the `.claude/briefs/` ignore line for
+  `.agent/state/` when it takes the layout. claude-plugins keeps its hold.
 
 ## Pending edits
 
@@ -65,3 +75,12 @@
   piece".
 - coordinator · roadmap: a backlog goal for a layout lint, after `tools`: the ignore lines,
   `mise.agent.toml`, the settings `env`, and Go test placement.
+- architecture · `principles/agent-separation.md`, "Tasks and the agent profile": a template
+  copied by `gonew` defines its agent tasks as one-line inline tasks in the `agent` profile's
+  configuration and runs its step scripts through `bash`, because `gonew` drops executable bits
+  and mise skips a file task that isn't executable.
+- coordinator · roadmap/template-upgrade-action-pins.toml: create a backlog goal for a bug: the
+  Go templates' `upgrade` task (`scripts/upgrade.sh`) doesn't move the workflows' action pins,
+  though `release-and-ci.md`, "Currency and upgrade", says `mise run upgrade` does
+  (repos = ["go-web-sdk-template", "go-cli-sdk-template"]); roadmap/index.toml: add it to
+  `backlog`.
