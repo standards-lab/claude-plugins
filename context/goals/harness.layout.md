@@ -1,15 +1,15 @@
 # goal · harness.layout
 
-- **State:** building
-- **Task:** archive
-- **Branch:** archive
+- **State:** idle
+- **Task:** none
+- **Branch:** none
 
 ## Tasks
 
 1. [x] lint-references
 2. [x] standards
 3. [x] marathon-layout
-4. [ ] archive
+4. [x] archive
 5. [ ] templates
 6. [ ] capstones
 7. [ ] core
@@ -22,108 +22,6 @@
 14. [ ] webappgen
 15. [ ] service
 16. [ ] tools
-
-## Task brief · archive
-
-**Problem**
-
-Clones pile up on this machine. Spikes archived on GitHub still sit on disk and are still mapped
-in the catalog's local paths. An ad-hoc archive directory records nothing about what it holds.
-Deleting a clone by hand risks losing work that exists only on this disk, and leaves no record of
-what the repository was or where it lived. The goal's one marathon release is also due, and it
-carries the Unreleased work of lint-references and marathon-layout.
-
-**Behaviors**
-1. `archive-clone <repo> <category> [<archive>]` is a marathon tool on a session's PATH beside
-   the others, built, shimmed, cross-built and released with them. `<repo>` is a clone's
-   directory. `<category>` is one to four `/`-separated segments. `<archive>` defaults to
-   `~/.marathon/archive`. Several archives can exist side by side, each its own git repository,
-   such as a work archive and a personal one.
-2. By default it runs as a dry run: it prints every refusal, then every file and line it would
-   create, change or delete, every commit and push, and the removal, and changes nothing.
-   `--apply` makes it act.
-3. After `git fetch --all --prune`, it refuses a clone that has uncommitted changes, untracked
-   files, stashes, commits on no remote-tracking ref, linked worktrees, local tags missing from
-   the remote, or no remote (fix: add a remote and push). It reports every refusal that applies,
-   and each message names its fix.
-4. It lists the clone's ignored files and proceeds. With `--keep-ignored` it copies them into the
-   archive's ignored `.stash/<category>/<repo>/`, leaving out `node_modules/`, `bin/`, `dist/` and
-   `.build/`. The dry run lists what it would copy.
-5. The archive holds one markdown file per top-level category segment. The remaining segments
-   become nested headings inside it, at levels two to four. Files and headings match without
-   regard to case, and new ones are inserted in sorted order. It writes no `index.md`.
-6. Every entry has one shape: the name linked to its remote, the archive date, the former local
-   path, and a one-line summary, sorted by name under its deepest heading. The summary comes from
-   `--summary "<text>"`, or else from the remote's description that `gh repo view` reports. With
-   neither, the command refuses and asks for `--summary`. The entry names no workspace.
-7. It refuses an entry that would take a category file past 2,000 lines, and names the
-   second-level heading to move into its own file.
-8. When the archive doesn't exist, `--apply` creates it with `git init` and an ignore file that
-   lists `.stash/`. The dry run says it would.
-9. With `--apply`, the steps run in order: every check passes, the entry is written and
-   committed, the archive is pushed when it has a remote, and the clone is removed. A failed push
-   stops before the removal. With no remote, the archive commits locally, and the output warns
-   that the record lives only on this disk.
-10. It finds the coordinator from the clone's `[project] coordinator` key, or else from
-    `--workspace <dir>`. A clone whose remote URL matches a `references.toml` entry is catalogued.
-    For a catalogued clone, the command:
-    - refuses while the repository is in `[workspace] order` or any roadmap goal's `root` or
-      `repos`, and names where it is listed;
-    - sets `archived = true`, deletes its `references.local.toml` line, and deletes its
-      `[workspace.paths]` entry, each as a line-level edit that keeps comments and order;
-    - writes those edits but never commits them, and names each changed file.
-
-    With no coordinator, it skips the catalog and the member refusal, and the dry run says so.
-11. It touches no remote except to push the archive and read the description, and it never
-    archives a GitHub repository.
-12. The catalog logic sits in its own package, apart from the archive logic.
-13. marathon releases as 0.25.0. Every place that states the plugin's version says 0.25.0, the
-    CHANGELOG's Unreleased section gains an `archive-clone` Added entry and becomes `v0.25.0`, and
-    the plugin README lists the tool.
-
-**Test seams**
-- The tool's `Run(args, stdout, stderr)`, run against temporary repositories with bare remotes:
-  each refusal, the dry-run output, the archive's files and commits, the stop after a failed
-  push, `--keep-ignored`, and the catalog edits against a temporary coordinator.
-- The release cross-build test, which counts five commands.
-- The consistency script, plus a read of the README and CHANGELOG for coherence.
-
-**Slices**
-1. **The tool and its refusals.** Arguments, fetch, every refusal and the ignored-file list in a
-   dry run, the shim, and five commands in the build and cross-build. Done when the refusal tests
-   and the check pass.
-2. **The archive's record.** The dry run shows the entry. `--apply` creates a missing archive,
-   writes the entry under sorted headings, enforces the 2,000-line cap, commits, pushes and
-   removes the clone in that order, and requires a summary. Done when the record tests, the
-   failed-push test and the check pass.
-3. **Keeping ignored files.** `--keep-ignored` copies into `.stash/` with the exclusions. Done
-   when its tests and the check pass.
-4. **The catalog.** Its own package finds the coordinator, matches the remote, refuses workspace
-   members, and makes the three uncommitted line-level edits. Done when its tests against a
-   temporary coordinator and the check pass.
-5. **The release.** The README row, the CHANGELOG cut to `v0.25.0`, and every version string at
-   0.25.0. Done when the check passes and the CHANGELOG reads coherently.
-
-**Out of scope**
-
-Archiving GitHub remotes (`intake` does that for spikes). Archiving the clones already on disk.
-Dropping claude-plugins' `.claude/briefs/` ignore line. Committing or publishing the catalog
-edits. Bundles for clones with no remote. Rewriting this task's roadmap summary, which is a
-coordinator pending edit.
-
-**Door**
-
-One-way for the pushed `marathon/v0.25.0` tag, which reaches every installed consumer. The tool
-is two-way until the tag is pushed. Each archive it writes afterwards is the architect's own
-repository.
-
-**Release**
-
-`marathon/v0.25.0`
-
-## Progress
-
-slices 5/5 committed · standards ✓ (898265f, bf60d49) · spec ✓ no gaps · retry fix e19147e · editor ✓
 
 ## Decisions
 
