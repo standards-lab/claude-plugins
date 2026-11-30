@@ -21,7 +21,7 @@
 13. [x] docinfer
 14. [x] web
 15. [x] webappgen
-16. [ ] service
+16. [x] service
 17. [ ] tools
 
 ## Decisions
@@ -110,6 +110,12 @@
   v0.2.x's file-by-file rule, because the client step, `scripts/dev.sh`, and the agent profile's
   dependency on `client:build` link edits across files.
 
+- service: a module-root helper for a test that reads a shipped file lives in that test package,
+  as go-web-service's `moduleRoot` in `internal/config/test`, until a second package needs it.
+  Rejected: a module-internal package, such as `internal/roottest`, for one user.
+- service: an agent file task forwards its arguments as plain `"$@"`, as go-messaging's and
+  go-ai's do. Rejected: webappgen's `${1+"$@"}` form, which stays a backlog note.
+
 ## Pending edits
 
 - coordinator · roadmap/harness.layout.toml: drop "Releases marathon." from the
@@ -162,19 +168,21 @@
   output goes in `.state/`, apart from an agent's `.agent/state/`.
 - coordinator · roadmap: backlog notes: `go test -cover` breaks docproc's tooltest stand-ins;
   docproc's tools/ooxml currency reports the root's marathon pin as its own; claude-plugins ships
-  `mise.ci.toml`, a second mise profile; go-core and sqlate still wait on CI inside
-  `[remote] merge`, not through marathon 0.23.0's `[remote] checks` key; go-storage's container
-  tasks `up` and `down` take no group, unlike release-and-ci.md's `db:up` and `db:down`.
-- coordinator · roadmap: backlog note: go-ai's `tools/infer/integration/harness.go` and
-  docinfer's `cmd/docinfer/integration/run_test.go` each read the root module's
-  `integration/testdata` through `../../../`, across modules, and fail when the tree is absent,
-  where tests-and-docs.md, "The unit tier", says such a test skips.
+  `mise.ci.toml`, a second mise profile; go-core and sqlate still wait on CI inside `[remote]
+  merge`, not through marathon 0.23.0's `[remote] checks` key; go-storage's container tasks `up`
+  and `down` take no group, unlike release-and-ci.md's `db:up` and `db:down`; go-ai's
+  `tools/infer/integration/harness.go` and docinfer's `cmd/docinfer/integration/run_test.go` each
+  read the root module's `integration/testdata` through `../../../`, across modules, and fail when
+  the tree is absent, where tests-and-docs.md, "The unit tier", says such a test skips.
 - architecture · tests-and-docs.md, the `export_test.go` exception: it also admits a hook that
   injects a fault the API can't produce, beside a clock or a probe.
 - coordinator · roadmap: backlog notes: the shared `scripts/currency.sh` doesn't report Go tool
-  modules such as `sqlate/sqlint`; go-messaging's compose tasks `up` and `down` take no group;
-  go-messaging `memory/test`'s `TestLateOutcomeIgnored` waits a fixed 200ms before asserting no
-  third call, where tests-and-docs.md says a stall is a finding, never a sleep.
+  modules such as `sqlate/sqlint`, nor the retracted `github.com/pierrec/lz4/v4 v4.1.28` that
+  go-web-service's root `go.mod` requires indirectly, as it moves only direct requirements;
+  go-web-service keeps stale remote branches `origin/adopt` and `origin/architecture`;
+  go-messaging's compose tasks `up` and `down` take no group; go-messaging `memory/test`'s
+  `TestLateOutcomeIgnored` waits a fixed 200ms before asserting no third call, where
+  tests-and-docs.md says a stall is a finding, never a sleep.
 - architecture · release-and-ci.md, "One check per repository": the build gate is
   `go build -o /dev/null ./...`, in place of "`go build ./...` matches several packages, so it
   writes no binary", which is false for a module whose `./...` matches one `main` package.
@@ -185,19 +193,18 @@
   in a network namespace of its own, with only loopback up, as web-tooling v0.2.0's `launch()`
   does, so a change to the machine's network never aborts a page's requests; a repository's CI
   allows unprivileged user namespaces before its check.
-- coordinator · roadmap: backlog note: on the architect's machine, `/usr/bin/node` (v26.12.0)
+- coordinator · roadmap: backlog notes: on the architect's machine, `/usr/bin/node` (v26.12.0)
   precedes mise's pinned node (26.13.1) on PATH under `mise run`, so local checks don't run on
-  the pinned Node.
+  the pinned Node; webappgen has no `upgrade` task, which release-and-ci.md, "Tasks", lists among
+  a person's tasks.
 - architecture · `standards/web-elemental/principles/layout.md`, a section "The check": a
   person's `check` runs the step scripts in a fixed order and stops at the first that fails; the
   agent's `check:<step>` task for a step that reads the build depends on `build`; no task is a
   hidden `preflight`: each step script runs the preflight script, and the `build` task runs it
   first.
-- coordinator · roadmap: backlog note: webappgen has no `upgrade` task, which release-and-ci.md,
-  "Tasks", lists among a person's tasks.
 - coordinator · roadmap: backlog notes on macOS's bash: capstone-mikoshi `web/`'s shell check
-  step uses `mapfile`, which bash 3.2 lacks (matters only if mikoshi supports macOS development).
-  Agent file tasks in several repositories end in `exec scripts/check/<step>.sh "$@"` under
+  step uses `mapfile`, which bash 3.2 lacks (if mikoshi supports macOS development).
+  Several repositories' agent file tasks end in `exec scripts/check/<step>.sh "$@"` under
   `set -euo pipefail`; under bash older than 4.1, a run with no arguments may fail with "unbound
   variable". webappgen's tasks drop `"$@"` where a step takes no arguments and use `${1+"$@"}`
   where it does. Unverified on bash 3.2 itself.
