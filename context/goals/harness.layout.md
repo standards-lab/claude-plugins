@@ -20,7 +20,7 @@
 12. [x] messaging
 13. [x] docinfer
 14. [x] web
-15. [ ] webappgen
+15. [x] webappgen
 16. [ ] service
 17. [ ] tools
 
@@ -28,8 +28,8 @@
 
 - plan: building the Go `examples/` modules and the web examples is the `examples` backlog goal,
   not this goal's.
-- plan: each migration takes its repositories' currency. Only the templates release; library and
-  web moves ride their next feature release.
+- plan: each migration takes its repositories' currency. Only the templates and webappgen release,
+  as the projects they write change shape; library and web moves ride their next feature release.
 - standards: this goal's architecture pages run ahead of the code: its criteria commit every
   repository to the layout, and each migration's standards review checks against the pages.
   Rejected writing them after `tools`: every migration would be reviewed against pages that
@@ -39,10 +39,9 @@
   through `bash`, with the agent tasks inline in the `agent` profile's configuration, because
   `gonew` drops executable bits and mise skips a file task that isn't executable. Rejected: file
   tasks with a mise `postinstall` chmod hook, which writes to the tree on every install and is
-  untested under mise-action. webappgen's starter templates follow the same rule if their copy
-  also drops the bits.
+  untested under mise-action.
 - templates: a template's generated subtree ships its own Claude settings holding only
-  `MISE_ENV=agent` in `env`; webappgen's starter templates follow it.
+  `MISE_ENV=agent` in `env`.
 - templates: a repository no active goal is rooted in swaps the `.claude/briefs/` ignore line for
   `.agent/state/` when it takes the layout.
 - capstones: an active goal's root makes the same swap when its `.claude/briefs/` is empty.
@@ -101,6 +100,16 @@
 - web: a person-facing message, such as a test tier's setup error, names a person's task, never an
   agent sub-step.
 
+- webappgen: a generator that sets its own file modes, as webappgen does, ships file tasks; only a
+  copy that drops executable bits, such as gonew's, keeps its tasks inline.
+- webappgen: a written project's Claude settings, holding `MISE_ENV=agent`, sit only at its
+  repository's root: a standalone project has its own, and a service-app client inherits the
+  service's.
+- webappgen: `inject service-app` is all-or-nothing: on a service that differs from the template
+  anywhere it writes, it writes nothing, prints every edit with its file, and exits 1. It replaces
+  v0.2.x's file-by-file rule, because the client step, `scripts/dev.sh`, and the agent profile's
+  dependency on `client:build` link edits across files.
+
 ## Pending edits
 
 - coordinator · roadmap/harness.layout.toml: drop "Releases marathon." from the
@@ -129,7 +138,8 @@
 - architecture · `principles/agent-separation.md`, "Tasks and the agent profile": a template
   copied by `gonew` defines its agent tasks as one-line inline tasks in the `agent` profile's
   configuration and runs its step scripts through `bash`, because `gonew` drops executable bits
-  and mise skips a file task that isn't executable.
+  and mise skips a file task that isn't executable; a generator that writes its own file modes,
+  such as webappgen, ships file tasks.
 - coordinator · roadmap/template-upgrade-action-pins.toml: create a backlog goal for a bug: the
   Go templates' `upgrade` task (`scripts/upgrade.sh`) doesn't move the workflows' action pins,
   though `release-and-ci.md`, "Currency and upgrade", says `mise run upgrade` does
@@ -183,3 +193,11 @@
   agent's `check:<step>` task for a step that reads the build depends on `build`; no task is a
   hidden `preflight`: each step script runs the preflight script, and the `build` task runs it
   first.
+- coordinator · roadmap: backlog note: webappgen has no `upgrade` task, which release-and-ci.md,
+  "Tasks", lists among a person's tasks.
+- coordinator · roadmap: backlog notes on macOS's bash: capstone-mikoshi `web/`'s shell check
+  step uses `mapfile`, which bash 3.2 lacks (matters only if mikoshi supports macOS development).
+  Agent file tasks in several repositories end in `exec scripts/check/<step>.sh "$@"` under
+  `set -euo pipefail`; under bash older than 4.1, a run with no arguments may fail with "unbound
+  variable". webappgen's tasks drop `"$@"` where a step takes no arguments and use `${1+"$@"}`
+  where it does. Unverified on bash 3.2 itself.
