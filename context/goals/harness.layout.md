@@ -22,7 +22,7 @@
 14. [x] web
 15. [x] webappgen
 16. [x] service
-17. [ ] tools
+17. [x] tools
 
 ## Decisions
 
@@ -35,86 +35,31 @@
   Rejected writing them after `tools`: every migration would be reviewed against pages that
   forbid it.
 - marathon-layout: no layout lint during the migrations; review holds the layout.
-- templates: a `gonew` template's tasks are all one-line inline tasks running step scripts
-  through `bash`, with the agent tasks inline in the `agent` profile's configuration, because
-  `gonew` drops executable bits and mise skips a file task that isn't executable. Rejected: file
-  tasks with a mise `postinstall` chmod hook, which writes to the tree on every install and is
-  untested under mise-action.
-- templates: a template's generated subtree ships its own Claude settings holding only
-  `MISE_ENV=agent` in `env`.
-- templates: a repository no active goal is rooted in swaps the `.claude/briefs/` ignore line for
-  `.agent/state/` when it takes the layout.
-- capstones: an active goal's root makes the same swap when its `.claude/briefs/` is empty.
 - capstones: a migrated goal's sessions pause by staying unstarted, not by leaving `active`; the
   repository lock holds their roots from the branch's creation to its merge. Rejected: moving
   them out of `active`, which costs two coordinator pull requests and gains nothing.
-- capstones: a project with its own toolchain embedded in a repository, such as mikoshi's `web/`,
-  keeps its own `.agent/` and `mise.agent.toml`, which its own tools check; later migrations
-  follow it. Rejected: pointing its tools at the root `.agent/` through `../`.
-- capstones: the git-ignored `bin/` holds Go Elemental's build output; a repository with no
-  build, such as capstone-data-intelligence, may track person-facing commands in `bin/`.
-- docproc: a package whose tests reach unexported adapters through `export_test.go` moves the
-  adapters into a module-internal package the tests drive. Rejected: testing through the public
-  entry point, which loses cases no stand-in produces, and exporting them publicly, which is
-  test-only API.
 - docproc: a system tool's git-ignored build output stays in its `.state/`, apart from
   `.agent/state/`.
-- docproc: CI that skips jobs by path runs the check's step scripts as its steps, never under
-  `MISE_ENV=agent`; CI that skips nothing keeps its one `mise run check` job (go-ai).
-- docproc: a test that reads another package's fixtures after the move to `test/` names them
-  through a helper that resolves from the module root and fails on a missing file, as docproc's
-  `internal/tooltest.Testdata` does, never through a `../` path.
-- docproc: each Go module's changelog records the layout move under Unreleased, even with no API
-  change, as core's did; a changelog scoped to an output contract, such as a system tool's, and
-  the marathon pin take no entry.
-- libraries: go-web-sdk's draft-revision check is a separate script its `currency` task runs after
-  the shared `scripts/currency.sh`, which stays identical across repositories. Rejected: forking
-  the shared script.
-- go-ai: a step script given gate names, as the agent's `test`, `vet`, and `lint` tasks give
-  `scripts/check/go.sh`, runs only those gates and skips a repository's own pre-gate, such as
-  go-ai's go-core-only requirement check, which the full step always runs.
-- messaging: go-messaging `memory`'s `AppendRaw` and `LoseExtension` stay in `export_test.go`
-  beside its clock hooks: each injects a fault a real broker produces that no public call can.
-  Rejected: a module-internal broker package, which splits the provider for two hooks, and
-  public test-only API.
-- messaging: an `examples/` module puts each scenario in its own `main` package directory, as
-  blobfs's `examples/azureblob`, never at the module root.
-- messaging: the Go step's `build` gate runs `go build -o /dev/null ./...` in a repository with
-  an `examples` module of one scenario: there `./...` matches one `main` package, and `go build`
-  writes its binary into the module, where the name collides with the scenario's directory.
-- docinfer: `build` builds only the commands a repository publishes; a recipe module that builds
-  its own tools into its run directories, such as docinfer's `acceptance`, is left out.
-- docinfer: a module's integration package, over live endpoints or the built command, stays in
-  place; only unit tests and provider modules' tagged suites move to `test/`, as go-ai's and
-  docproc's did.
-
-- web: a web repository's `check` is a file task running one step script per tool in order,
-  stopping at the first failure; each step has a `check:<step>` agent task, and a step that reads
-  the build depends on `build` (capstone-mikoshi `web/` precedent). Rejected: the parallel depends
-  list, which shows every sub-step in a person's task list.
-- web: no hidden `preflight` task; each step script and person's task runs the preflight script,
-  which names `mise run install` when a tool is missing.
-- web: a person's `build` task runs the preflight script first, as a run array
-  `["scripts/preflight.sh", <build>]`; a reader task that depends on `build` gets the preflight
-  through it.
 - web: a person-facing message, such as a test tier's setup error, names a person's task, never an
   agent sub-step.
-
-- webappgen: a generator that sets its own file modes, as webappgen does, ships file tasks; only a
-  copy that drops executable bits, such as gonew's, keeps its tasks inline.
-- webappgen: a written project's Claude settings, holding `MISE_ENV=agent`, sit only at its
-  repository's root: a standalone project has its own, and a service-app client inherits the
-  service's.
-- webappgen: `inject service-app` is all-or-nothing: on a service that differs from the template
-  anywhere it writes, it writes nothing, prints every edit with its file, and exits 1. It replaces
-  v0.2.x's file-by-file rule, because the client step, `scripts/dev.sh`, and the agent profile's
-  dependency on `client:build` link edits across files.
-
 - service: a module-root helper for a test that reads a shipped file lives in that test package,
   as go-web-service's `moduleRoot` in `internal/config/test`, until a second package needs it.
   Rejected: a module-internal package, such as `internal/roottest`, for one user.
-- service: an agent file task forwards its arguments as plain `"$@"`, as go-messaging's and
-  go-ai's do. Rejected: webappgen's `${1+"$@"}` form, which stays a backlog note.
+- tools: ai-hosting's gateway state, the running stack's override and its Azure Foundry key,
+  stays in `.state/gateway/`, apart from `.agent/state/`: it is a tool's runtime state, not an
+  agent's. Rejected: moving it, which forces gb10-2 to re-render and restart the stack.
+- tools: ai-hosting's bench output stays in `.state/bench/`, as the output of a person's
+  measurement tool; the findings' recorded commands name those paths as they ran. Rejected:
+  moving it, which rewrites 57 lines in 18 files and leaves every clone to move its data by hand.
+- tools: ai-hosting keeps `mise.bench.toml`, a second mise profile, under the backlog note on
+  claude-plugins' `mise.ci.toml`; the layout lint, once built, allows both until that note
+  settles. Rejected: folding the bench tools into `mise.toml`, where CI installs them.
+- tools: soxr 1.2.0 enters ai-hosting's audio image without a comparison. The audio row never
+  calls soxr: Gemma 4 uses vLLM v0.34.0's default torchaudio resampler, and the bench's 16 kHz
+  clips need no resampling.
+- tools: a context repository with a Go module, such as docs-corpus, takes the shared currency
+  script unchanged and runs its check through mise, since both read mise's environment.
+  Rejected: architecture's mise-only currency script, which misses the `go.mod` pins.
 
 ## Pending edits
 
@@ -124,7 +69,7 @@
   agent-separation principle and the Go and Web Elemental standards state the layout." in place
   of "The goal record's Decisions hold the layout."
 - coordinator · roadmap/harness.layout.toml: task `web`'s summary adds that a package's `demo/`
-  becomes `examples/` (web-components and web-foundation have a `demo/`).
+  becomes `examples/`, as in web-components and web-foundation.
 - coordinator · roadmap/harness.layout.toml: in the goal summary, replace "`archive` into an
   `index.md`" with "`archive-clone` into archive repositories of their own", and replace
   `[tasks.archive]`'s summary with: "`archive-clone <repo> <category> [<archive>]` records a
@@ -135,54 +80,74 @@
   `--apply`, and `--keep-ignored` keeps the clone's ignored files in the archive. For a
   catalogued repository it sets `archived = true` and drops its local paths, leaving those edits
   uncommitted. Releases marathon."
+- coordinator · roadmap/harness.layout.toml: `[tasks.tools]`'s summary replaces "whose `.state/`
+  becomes `.agent/state/`" with: ai-hosting's agent survey reports move from `.state/upgrades/` to
+  `.agent/state/upgrades/`, and its gateway state and bench output stay in `.state/` as tool
+  output.
 - coordinator · roadmap/v1.harness.toml: in `[tasks.references]`'s summary, replace
   "`harness.layout`'s `archive` command, which updates the catalog, its first piece" with
   "marathon's `catalog` package, which `archive-clone` edits the catalog through, its first
   piece".
 - coordinator · roadmap: a backlog goal for a layout lint, after `tools`: the ignore lines,
-  `mise.agent.toml`, the settings `env`, and Go test placement.
-- architecture · `principles/agent-separation.md`, "Tasks and the agent profile": a template
-  copied by `gonew` defines its agent tasks as one-line inline tasks in the `agent` profile's
-  configuration and runs its step scripts through `bash`, because `gonew` drops executable bits
-  and mise skips a file task that isn't executable; a generator that writes its own file modes,
-  such as webappgen, ships file tasks.
-- coordinator · roadmap/template-upgrade-action-pins.toml: create a backlog goal for a bug: the
-  Go templates' `upgrade` task (`scripts/upgrade.sh`) doesn't move the workflows' action pins,
-  though `release-and-ci.md`, "Currency and upgrade", says `mise run upgrade` does
-  (repos = ["go-web-sdk-template", "go-cli-sdk-template"]); roadmap/index.toml: add it to
-  `backlog`.
-- architecture · `principles/agent-separation.md`, "The agent area": a project with its own
-  toolchain embedded in a repository, such as a service's web client, keeps its own `.agent/` and
-  agent profile, which its own tools check; the root's `.agent/` serves the rest of the
-  repository.
-- coordinator · `context/naming.md`, "Capstones": add that a capstone's `.claude/marathon.toml`
-  names the coordinator, `coordinator = "~/architecture/standards-lab"` under `[project]`.
+  `mise.agent.toml`, the settings `env`, and Go test placement. Until the backlog note on second
+  mise profiles settles, the lint allows a tool's `.state/` beside `.agent/state/`, and
+  claude-plugins' `mise.ci.toml` and ai-hosting's `mise.bench.toml`.
+- coordinator · roadmap/template-upgrade-action-pins.toml: a backlog goal (repos =
+  ["go-web-sdk-template", "go-cli-sdk-template"]) for a bug: the templates' `upgrade` task
+  leaves the workflows' action pins, which release-and-ci.md, "Currency and upgrade", says it
+  moves; roadmap/index.toml: add it to `backlog`.
 - coordinator · roadmap/sqlate-test-tier.toml: drop the check's missing `-tags integration` on
   vet, fix, and lint from its summary; task `core` fixed it.
-- coordinator · roadmap: a backlog goal for go-core's sleep-based tests
+- coordinator · roadmap: a backlog goal for go-core's fixed-sleep waits
   (`reactor/test/wake_test.go`'s `settle()`, `lifecycle/test/monitored_test.go`,
-  `reactor/test/reactor_test.go`), which wait with fixed sleeps where tests-and-docs.md,
-  "Integration toolkits and harness rules", says a stall is a finding, never a sleep;
-  roadmap/index.toml: add it to `backlog`.
+  `reactor/test/reactor_test.go`), which tests-and-docs.md, "Integration toolkits and harness
+  rules", forbids; roadmap/index.toml: add it to `backlog`.
+- coordinator · roadmap: backlog notes:
+  - `go test -cover` breaks docproc's tooltest stand-ins.
+  - docproc's tools/ooxml currency reports the root's marathon pin as its own.
+  - claude-plugins ships `mise.ci.toml` and ai-hosting `mise.bench.toml`, each a second mise
+    profile.
+  - go-core and sqlate wait on CI inside `[remote] merge`, not through marathon 0.23.0's
+    `[remote] checks` key.
+  - go-storage's container tasks and go-messaging's compose tasks, `up` and `down`, take no
+    group, unlike release-and-ci.md's `db:up` and `db:down`.
+  - go-ai's `tools/infer/integration/harness.go` and docinfer's
+    `cmd/docinfer/integration/run_test.go` read the root module's `integration/testdata` through
+    `../../../`, across modules, and fail when it is absent; tests-and-docs.md, "The unit tier",
+    says such a test skips.
+  - The shared `scripts/currency.sh` reads only direct requirements, missing Go tool modules such
+    as `sqlate/sqlint` and go-web-service's indirect, retracted `github.com/pierrec/lz4/v4
+    v4.1.28`.
+  - go-web-service has stale remote branches `origin/adopt` and `origin/architecture`.
+  - go-messaging `memory/test`'s `TestLateOutcomeIgnored` waits a fixed 200ms, which
+    tests-and-docs.md forbids.
+  - On the architect's machine, `/usr/bin/node` (v26.12.0) precedes mise's pinned 26.13.1 on
+    PATH under `mise run`.
+  - webappgen lacks the person's `upgrade` task that release-and-ci.md, "Tasks", lists.
+  - macOS's bash 3.2 lacks `mapfile`, which capstone-mikoshi `web/`'s shell step uses (if
+    mikoshi supports macOS). Under bash before 4.1, an agent file task's `exec <step script>
+    "$@"` under `set -u` may fail with "unbound variable" given no arguments; webappgen's tasks
+    use `${1+"$@"}`, or no `"$@"`. Unverified on bash 3.2.
+  - docs-corpus `email/generated/manifest.json`'s `note` says the generator runs as
+    `MISE_ENV=fixtures mise run fixtures`, but docs-corpus has no `fixtures` profile or task.
+  - docs-corpus's probe minimums (`tools/coverage/probe`) restate the mise pins by hand, so a
+    `mise run upgrade` that moves a conda tool or ImageMagick fails
+    `TestMinimumsAreTheVersionsMisePins` until they're edited.
+- coordinator · `context/naming.md`, "Capstones": add that a capstone's `.claude/marathon.toml`
+  names the coordinator, `coordinator = "~/architecture/standards-lab"` under `[project]`.
+- coordinator · `context/ai-hosting.md:132` and `docs/ai-hosting.md:61`: replace
+  `.state/upgrades/` with `.agent/state/upgrades/`.
+- architecture · `principles/agent-separation.md`: in "Tasks and the agent profile", a template
+  `gonew` copies defines its agent tasks inline in the `agent` profile, running step scripts
+  through `bash`, because `gonew` drops executable bits and mise skips a non-executable file
+  task; a generator that sets file modes, such as webappgen, ships file tasks. In "The agent
+  area", a project with its own toolchain inside a repository, such as a service's web client,
+  keeps its own `.agent/` and agent profile; the root's `.agent/` serves the rest.
 - architecture · the system-tools page: a non-Go system tool's git-ignored publish and pack
-  output goes in `.state/`, apart from an agent's `.agent/state/`.
-- coordinator · roadmap: backlog notes: `go test -cover` breaks docproc's tooltest stand-ins;
-  docproc's tools/ooxml currency reports the root's marathon pin as its own; claude-plugins ships
-  `mise.ci.toml`, a second mise profile; go-core and sqlate still wait on CI inside `[remote]
-  merge`, not through marathon 0.23.0's `[remote] checks` key; go-storage's container tasks `up`
-  and `down` take no group, unlike release-and-ci.md's `db:up` and `db:down`; go-ai's
-  `tools/infer/integration/harness.go` and docinfer's `cmd/docinfer/integration/run_test.go` each
-  read the root module's `integration/testdata` through `../../../`, across modules, and fail when
-  the tree is absent, where tests-and-docs.md, "The unit tier", says such a test skips.
+  output, and a tool's runtime state and measurement output, such as ai-hosting's
+  `.state/gateway/` and `.state/bench/`, go in `.state/`, apart from an agent's `.agent/state/`.
 - architecture · tests-and-docs.md, the `export_test.go` exception: it also admits a hook that
   injects a fault the API can't produce, beside a clock or a probe.
-- coordinator · roadmap: backlog notes: the shared `scripts/currency.sh` doesn't report Go tool
-  modules such as `sqlate/sqlint`, nor the retracted `github.com/pierrec/lz4/v4 v4.1.28` that
-  go-web-service's root `go.mod` requires indirectly, as it moves only direct requirements;
-  go-web-service keeps stale remote branches `origin/adopt` and `origin/architecture`;
-  go-messaging's compose tasks `up` and `down` take no group; go-messaging `memory/test`'s
-  `TestLateOutcomeIgnored` waits a fixed 200ms before asserting no third call, where
-  tests-and-docs.md says a stall is a finding, never a sleep.
 - architecture · release-and-ci.md, "One check per repository": the build gate is
   `go build -o /dev/null ./...`, in place of "`go build ./...` matches several packages, so it
   writes no binary", which is false for a module whose `./...` matches one `main` package.
@@ -193,18 +158,7 @@
   in a network namespace of its own, with only loopback up, as web-tooling v0.2.0's `launch()`
   does, so a change to the machine's network never aborts a page's requests; a repository's CI
   allows unprivileged user namespaces before its check.
-- coordinator · roadmap: backlog notes: on the architect's machine, `/usr/bin/node` (v26.12.0)
-  precedes mise's pinned node (26.13.1) on PATH under `mise run`, so local checks don't run on
-  the pinned Node; webappgen has no `upgrade` task, which release-and-ci.md, "Tasks", lists among
-  a person's tasks.
-- architecture · `standards/web-elemental/principles/layout.md`, a section "The check": a
-  person's `check` runs the step scripts in a fixed order and stops at the first that fails; the
-  agent's `check:<step>` task for a step that reads the build depends on `build`; no task is a
-  hidden `preflight`: each step script runs the preflight script, and the `build` task runs it
-  first.
-- coordinator · roadmap: backlog notes on macOS's bash: capstone-mikoshi `web/`'s shell check
-  step uses `mapfile`, which bash 3.2 lacks (if mikoshi supports macOS development).
-  Several repositories' agent file tasks end in `exec scripts/check/<step>.sh "$@"` under
-  `set -euo pipefail`; under bash older than 4.1, a run with no arguments may fail with "unbound
-  variable". webappgen's tasks drop `"$@"` where a step takes no arguments and use `${1+"$@"}`
-  where it does. Unverified on bash 3.2 itself.
+- architecture · `standards/web-elemental/principles/layout.md`, a section "The check": `check`
+  runs the step scripts in order, stopping at the first failure; a `check:<step>` agent task whose
+  step reads the build depends on `build`; each step script and `build` run the preflight script;
+  no task is a hidden `preflight`.
