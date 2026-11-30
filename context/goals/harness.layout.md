@@ -171,11 +171,10 @@
 - architecture · topology-and-naming.md, "Module layout per tier": each scenario of an
   `examples/` module sits in its own `main` package directory, `examples/<scenario>`, never at
   the module root.
-- coordinator · roadmap: backlog note: a browser tier on web-tooling's `launch()` fails locally
-  with "Failed to fetch dynamically imported module" when the host's network interfaces change
-  while a page loads, as when another project's Docker Compose adds and removes veth interfaces:
-  Chrome then aborts loopback requests with `net::ERR_NETWORK_CHANGED`. Two fixes are open: run
-  the browser tier in a private network namespace, or report the net error in the failure.
+- architecture · `standards/web-elemental/principles/layout.md`: the browser tier's browser runs
+  in a network namespace of its own, with only loopback up, as web-tooling v0.2.0's `launch()`
+  does, so a change to the machine's network never aborts a page's requests; a repository's CI
+  allows unprivileged user namespaces before its check.
 - coordinator · roadmap: backlog note: on the architect's machine, `/usr/bin/node` (v26.12.0)
   precedes mise's pinned node (26.13.1) on PATH under `mise run`, so local checks don't run on
   the pinned Node.
