@@ -18,7 +18,7 @@
 10. [x] libraries
 11. [x] go-ai
 12. [x] messaging
-13. [ ] docinfer
+13. [x] docinfer
 14. [ ] web
 15. [ ] webappgen
 16. [ ] service
@@ -83,6 +83,11 @@
 - messaging: the Go step's `build` gate runs `go build -o /dev/null ./...` in a repository with
   an `examples` module of one scenario: there `./...` matches one `main` package, and `go build`
   writes its binary into the module, where the name collides with the scenario's directory.
+- docinfer: `build` builds only the commands a repository publishes; a recipe module that builds
+  its own tools into its run directories, such as docinfer's `acceptance`, is left out.
+- docinfer: a module's integration package, over live endpoints or the built command, stays in
+  place; only unit tests and provider modules' tagged suites move to `test/`, as go-ai's and
+  docproc's did.
 
 ## Pending edits
 
@@ -138,9 +143,10 @@
   `mise.ci.toml`, a second mise profile; go-core and sqlate still wait on CI inside
   `[remote] merge`, not through marathon 0.23.0's `[remote] checks` key; go-storage's container
   tasks `up` and `down` take no group, unlike release-and-ci.md's `db:up` and `db:down`.
-- coordinator · roadmap: backlog note: go-ai's `tools/infer/integration/harness.go` reads the root
-  module's `integration/testdata` through `../../../` and fails when the tree is absent, where
-  tests-and-docs.md, "The unit tier", says such a test skips.
+- coordinator · roadmap: backlog note: go-ai's `tools/infer/integration/harness.go` and
+  docinfer's `cmd/docinfer/integration/run_test.go` each read the root module's
+  `integration/testdata` through `../../../`, across modules, and fail when the tree is absent,
+  where tests-and-docs.md, "The unit tier", says such a test skips.
 - architecture · tests-and-docs.md, the `export_test.go` exception: it also admits a hook that
   injects a fault the API can't produce, beside a clock or a probe.
 - coordinator · roadmap: backlog notes: the shared `scripts/currency.sh` doesn't report Go tool
