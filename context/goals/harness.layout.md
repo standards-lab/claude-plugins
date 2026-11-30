@@ -19,7 +19,7 @@
 11. [x] go-ai
 12. [x] messaging
 13. [x] docinfer
-14. [ ] web
+14. [x] web
 15. [ ] webappgen
 16. [ ] service
 17. [ ] tools
@@ -88,6 +88,18 @@
 - docinfer: a module's integration package, over live endpoints or the built command, stays in
   place; only unit tests and provider modules' tagged suites move to `test/`, as go-ai's and
   docproc's did.
+
+- web: a web repository's `check` is a file task running one step script per tool in order,
+  stopping at the first failure; each step has a `check:<step>` agent task, and a step that reads
+  the build depends on `build` (capstone-mikoshi `web/` precedent). Rejected: the parallel depends
+  list, which shows every sub-step in a person's task list.
+- web: no hidden `preflight` task; each step script and person's task runs the preflight script,
+  which names `mise run install` when a tool is missing.
+- web: a person's `build` task runs the preflight script first, as a run array
+  `["scripts/preflight.sh", <build>]`; a reader task that depends on `build` gets the preflight
+  through it.
+- web: a person-facing message, such as a test tier's setup error, names a person's task, never an
+  agent sub-step.
 
 ## Pending edits
 
@@ -159,3 +171,16 @@
 - architecture · topology-and-naming.md, "Module layout per tier": each scenario of an
   `examples/` module sits in its own `main` package directory, `examples/<scenario>`, never at
   the module root.
+- coordinator · roadmap: backlog note: a browser tier on web-tooling's `launch()` fails locally
+  with "Failed to fetch dynamically imported module" when the host's network interfaces change
+  while a page loads, as when another project's Docker Compose adds and removes veth interfaces:
+  Chrome then aborts loopback requests with `net::ERR_NETWORK_CHANGED`. Two fixes are open: run
+  the browser tier in a private network namespace, or report the net error in the failure.
+- coordinator · roadmap: backlog note: on the architect's machine, `/usr/bin/node` (v26.12.0)
+  precedes mise's pinned node (26.13.1) on PATH under `mise run`, so local checks don't run on
+  the pinned Node.
+- architecture · `standards/web-elemental/principles/layout.md`, a section "The check": a
+  person's `check` runs the step scripts in a fixed order and stops at the first that fails; the
+  agent's `check:<step>` task for a step that reads the build depends on `build`; no task is a
+  hidden `preflight`: each step script runs the preflight script, and the `build` task runs it
+  first.
