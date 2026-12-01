@@ -96,7 +96,8 @@ to their budgets.
   the drop (`references/briefs/session-brief.md`).
 - **Pending edits** collects every change the goal owes a repository outside its own work, each
   prefixed with that repository: the coordinator's notes, catalog, workspace `order`, roadmap
-  index, and goal files, or a page in the architecture repository. Sync applies them.
+  index, and goal files, or a page in the architecture repository. Sync applies those `retro`
+  hasn't (`commands/retro.md`).
 
 ## Where it is committed
 

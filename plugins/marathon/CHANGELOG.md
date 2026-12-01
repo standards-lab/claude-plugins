@@ -7,6 +7,31 @@ GitHub releases the tags cut.
 An entry that changes the extension contract (`skills/marathon/references/extensions.md`) starts
 with `**Extension contract:**`, so an agent checking an extension's floor can scan for it.
 
+## Unreleased
+
+### Added
+
+- **The `lint-references-nested-package` eval** (`evals/lint-references-nested-package/`):
+  lint-references resolves `../../docs/<page>.md` in a nested package's comments against the
+  enclosing repository's `docs/`, where today it skips them. The case fails until that fix lands.
+
+### Changed
+
+- **Plan round 1 sketches each view** (`references/briefs/plan-round.md`, `references/briefs.md`,
+  `agents/planner.md`): a task that changes a view gets a **Layout** section after **Currency**, a
+  fenced ASCII sketch of each view's regions, toolbars, and scroll areas at a wide and a narrow
+  width, so the architect corrects the layout before BUILD.
+- **Validate checks overflowing captures** (`references/build.md`, "The loop"): for a changed
+  view, the session checks captures taken with overflowing fixtures, such as a long list, against
+  the project's interface principles at the widths they name, and lists the checks in Verify.
+- **The editor runs the lints step** (`agents/editor.md`): it checks its edits with the
+  repository's lints step, such as `check:lints`, not the full check, or else the consistency
+  script, since it edits prose only.
+- **Retro settles the coordinator's pending edits** (`commands/retro.md`,
+  `mechanics/goal-record.md`): Gather reads the goal records' Pending edits, and a ticked one for
+  the coordinator, such as a retro topic its findings resolve or a roadmap edit, is applied on the
+  coordinator's branch and dropped from the record, rather than left for sync.
+
 ## v0.25.0
 
 `archive-clone` records a local clone in an archive repository and removes it, once nothing in it

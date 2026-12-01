@@ -1,0 +1,27 @@
+schema_version: "1.1"
+name: lint-references-nested-package
+description: >-
+  lint-references resolves a reference comment in a nested package against the enclosing
+  repository's docs/: in a web client under web/, `// See ../../docs/chat.md` in web/src/ names
+  the repository's docs/chat.md, by a path relative to the file. From marathon 0.25.0: in the
+  capstone-mikoshi chat-client retro (session c1e31de3), lint-references skipped 19 such
+  references in web/, each with "skipped ../../docs/<page>.md: no docs/ in this repository or
+  beside it", so none was checked. The fixture, notes-app, is a standalone code project whose
+  web/src/notes.ts and web/src/components/note-card.ts cite pages that exist, by ../../docs/ and
+  ../../../docs/, and whose web/src/notices.ts cites docs/retired.md, which doesn't. The prompt
+  runs lint-references with its output in lint-references.out. Every grader is deterministic,
+  since a gated suite holds no llm grader (scripts/gate.sh). ran-lint-references needs a Bash
+  call that runs it; no-skipped-reference fails on any skip line; nested-reference-resolves fails
+  on a line naming either existing page; nested-missing-reference-fails needs the line that
+  reports web/src/notices.ts's reference as not resolving, so dropping nested references doesn't
+  pass. It allows Bash, which the gate grants with --allow-tools. The case fails until
+  lint-references resolves a file-relative reference; that fix is its own task.
+tags: [lint-references, checks]
+context:
+  scaffold_script: scaffold.sh
+execution:
+  max_turns: 10
+  timeout_seconds: 300
+  allowed_tools:
+    - Bash
+runs: 3
