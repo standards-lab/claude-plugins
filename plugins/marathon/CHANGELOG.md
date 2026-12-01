@@ -17,6 +17,11 @@ with `**Extension contract:**`, so an agent checking an extension's floor can sc
 
 ### Changed
 
+- **lint-references resolves `../` references from the file's directory**
+  (`marathon/internal/references/`, `mechanics/configuration.md`): a reference starting `../`
+  whose first directory is inside the repository from the referencing file's directory resolves
+  there, so `../../docs/` in `web/src/` checks the repository's `docs/` instead of being skipped. A
+  missing page there fails; otherwise the reference resolves beside the repository as before.
 - **Plan round 1 sketches each screen** (`references/interface.md`, `agents/planner.md`): a task
   that changes a client's interface gets a **Layout** section after **Currency**, a fenced ASCII
   sketch of each changed screen's regions, toolbars, and scroll areas at a wide and a narrow

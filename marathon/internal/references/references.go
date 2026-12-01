@@ -258,7 +258,10 @@ func outcome(root string, coord coordinator, rel string, ref reference) (string,
 		dir = root + strings.Repeat("/..", ups)
 		rest = segment
 	case ups > 0:
-		dir = root + strings.Repeat("/..", ups) + "/" + segment
+		dir = fromTheFile(root, rel, ups, segment)
+		if dir == "" {
+			dir = root + strings.Repeat("/..", ups) + "/" + segment
+		}
 		if !exists(dir) {
 			unresolved = coordinator{}.unresolved(segment)
 		}
@@ -275,6 +278,19 @@ func outcome(root string, coord coordinator, rel string, ref reference) (string,
 		return "", false
 	}
 	return fmt.Sprintf("%s:%d: reference %s does not resolve; %s", rel, ref.number, ref.path, fix), true
+}
+
+func fromTheFile(root, rel string, ups int, segment string) string {
+	dir := filepath.Join(filepath.Dir(filepath.Join(root, rel)), strings.Repeat("../", ups), segment)
+	inside, err := filepath.Rel(root, dir)
+	if err != nil || !filepath.IsLocal(inside) {
+		return ""
+	}
+	info, err := os.Stat(dir)
+	if err != nil || !info.IsDir() {
+		return ""
+	}
+	return dir
 }
 
 func exists(name string) bool {

@@ -52,9 +52,11 @@ remote = "https://github.com/<owner>/spike-<slug>.git"
   `roadmap/` to their file kinds, word budgets, and shapes, and checks the relative links in the
   root README, `context/`, and `docs/`. `lint-references` resolves each markdown reference in
   comments of tracked non-markdown files. A one-segment reference resolves from the repository
-  root, and one starting `../` beside the repository. Any other resolves its first segment in the
-  first place that has it: the repository, beside it, the coordinator's `[workspace.paths]`, or
-  beside the coordinator. It skips a reference whose first segment is in none, as in CI. The
+  root. One starting `../` resolves from the referencing file's directory when its first directory
+  is there inside the repository, as `../../docs/` in `web/src/` names the repository's `docs/`, and
+  otherwise beside the repository. Any other resolves its first segment in the first place that
+  has it: the repository, beside it, the coordinator's `[workspace.paths]`, or beside the
+  coordinator. It skips a reference whose first segment is in none, as in CI. The
   plugin's `bin/` shims put both on a session's PATH, running the plugin's local build when
   present, or else its release through mise. A repository pins the release in its `mise.toml`, so
   `mise install` puts both on PATH and `mise outdated` reports a newer tag:

@@ -163,6 +163,41 @@ func TestResolvesInASibling(t *testing.T) {
 	r.assertResult(0)
 }
 
+func TestAParentReferenceResolvesFromTheFilesDirectory(t *testing.T) {
+	for file, ref := range map[string]string{
+		"web/code":     "../docs/guide.md",
+		"web/src/code": "../../docs/guide.md",
+	} {
+		t.Run(file, func(t *testing.T) {
+			r := newRepo(t)
+			r.write(file, "// See "+ref+"\n")
+			r.assertResult(0)
+		})
+	}
+}
+
+func TestAParentReferenceMissingFromTheFilesDirectoryFails(t *testing.T) {
+	r := newRepo(t)
+	r.write("web/src/code", "// See ../../docs/missing.md\n")
+	r.assertResult(1, "web/src/code:1: reference ../../docs/missing.md does not resolve; "+fix)
+}
+
+func TestAParentReferenceAbsentFromTheFilesDirectoryResolvesInASibling(t *testing.T) {
+	r := newRepo(t)
+	r.sibling("architecture/principles/comments.md")
+	r.write("web/src/code", "// See ../architecture/principles/comments.md\n")
+	r.assertResult(0)
+}
+
+func TestAParentReferenceClimbingOutOfTheRepositoryIsNotReadFromTheFilesDirectory(t *testing.T) {
+	r := newRepo(t)
+	r.sibling("architecture/principles/comments.md")
+	r.write("web/code", "// See ../../architecture/principles/comments.md\n")
+	r.assertResult(0,
+		"web/code:1: skipped ../../architecture/principles/comments.md: "+
+			"no architecture/ in this repository or beside it")
+}
+
 func TestTopLevelDirectoryShadowsTheSibling(t *testing.T) {
 	r := newRepo(t)
 	r.sibling("architecture/principles/comments.md")
