@@ -281,7 +281,7 @@ func outcome(root string, coord coordinator, rel string, ref reference) (string,
 }
 
 func fromTheFile(root, rel string, ups int, segment string) string {
-	dir := filepath.Join(filepath.Dir(filepath.Join(root, rel)), strings.Repeat("../", ups), segment)
+	dir := filepath.Join(root, filepath.Dir(rel), strings.Repeat("../", ups), segment)
 	inside, err := filepath.Rel(root, dir)
 	if err != nil || !filepath.IsLocal(inside) {
 		return ""
