@@ -7,13 +7,19 @@ GitHub releases the tags cut.
 An entry that changes the extension contract (`skills/marathon/references/extensions.md`) starts
 with `**Extension contract:**`, so an agent checking an extension's floor can scan for it.
 
-## Unreleased
+## v0.26.0
+
+`lint-references` resolves a reference starting `../` from the referencing file's directory, so a
+nested package's comments check the repository's `docs/`. The interface rules, a layout sketch of
+each changed screen and checks of overflowing captures, live in their own reference, read only
+for a task that changes a client's interface. The editor runs the lints step, and retro settles
+the coordinator's pending edits.
 
 ### Added
 
 - **The `lint-references-nested-package` eval** (`evals/lint-references-nested-package/`):
   lint-references resolves `../../docs/<page>.md` in a nested package's comments against the
-  enclosing repository's `docs/`, where today it skips them. The case fails until that fix lands.
+  enclosing repository's `docs/`, rather than skipping them.
 
 ### Changed
 
