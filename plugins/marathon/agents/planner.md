@@ -24,6 +24,7 @@ The session asks for one of two things.
 - List a held item as a fact, as `${CLAUDE_PLUGIN_ROOT}/skills/marathon/mechanics/goal-record.md`,
   "Decisions", says.
 - Look up every fact the task depends on yourself.
+- Sketch each view the task changes under round 1's **Layout**.
 - Before recommending that the task build something itself, answer the question in
   `${CLAUDE_PLUGIN_ROOT}/skills/marathon/behavior/planning.md`, "Check for an existing solution
   first", and put the answer in the `rec:`.

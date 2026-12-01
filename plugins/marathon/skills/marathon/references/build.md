@@ -53,7 +53,9 @@ first, so each higher layer builds against the real change below it.
    its edits and commit them.
 5. **Validate.** Run `marathon check` in every touched repository, and follow the Verify steps the
    spec-reviewer returned. The results are the session brief's Verify. Don't go on to BRIEF with
-   a failing check or step.
+   a failing check or step. For a changed view, also check captures with overflowing fixtures,
+   such as a long list, against the project's interface principles at their widths, and list the
+   checks in Verify.
 
 The session records progress in the goal record as slices commit, so a handoff loses nothing.
 

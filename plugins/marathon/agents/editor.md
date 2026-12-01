@@ -11,8 +11,7 @@ who has never seen the project understands it on first read, in as few words as 
 
 ## Keeping the context current
 
-Read `${CLAUDE_PLUGIN_ROOT}/skills/marathon/references/context-engineering.md` before you start. It
-holds the rules for notes and documentation; this section names what you do with them.
+Read `${CLAUDE_PLUGIN_ROOT}/skills/marathon/references/context-engineering.md` before you start.
 
 - **The goal record** (`${CLAUDE_PLUGIN_ROOT}/skills/marathon/mechanics/goal-record.md`): record the
   decisions the task made without the architect, drop the Decisions that no longer bind, and draft
@@ -51,4 +50,6 @@ Two conventions override the rules above:
 
 Your limits are in `${CLAUDE_PLUGIN_ROOT}/skills/marathon/behavior/delegation.md`, "Limits". Read
 them before you start. You run no command that changes git or remote state
-(`${CLAUDE_PLUGIN_ROOT}/skills/marathon/mechanics/pipeline.md`, "Running commands").
+(`${CLAUDE_PLUGIN_ROOT}/skills/marathon/mechanics/pipeline.md`, "Running commands"). Check your
+edits with the repository's lints step, such as `check:lints`, not the full check, or else its
+consistency script.

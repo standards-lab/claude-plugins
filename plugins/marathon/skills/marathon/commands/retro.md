@@ -19,6 +19,7 @@ For the range, read:
   escalations and Decided without you
 - the commits the standards-reviewer made, which show what the implementer kept missing
 - the notes, `context/README.md`, and `docs/` pages the range touched, for drift
+- the goal records' Pending edits
 - when present, the local Claude Code transcripts of the range's sessions, under
   `~/.claude/projects/`. They show the tool calls and their cost, which tool-economy findings
   cite.
@@ -64,6 +65,8 @@ the ticked findings as its body (`mechanics/pipeline.md`, "Branches and pull req
   coordinator's branch.
 - A ticked finding in any other repository is applied on that repository's branch.
 
+A ticked Pending edit for the coordinator is applied on its branch and dropped from the record.
+
 While any repository the ticked findings change is held (`mechanics/goals.md`, "The repository
 lock"), retro applies nothing, names the holder as LOCATE step 5 does, and stops.
 
@@ -72,7 +75,7 @@ branch; retro doesn't make the change. When no active goal owns the repository, 
 proposes a goal, and the tick confirms it.
 
 A ticked plugin eval finding becomes a new case under that plugin's `evals/<case>/`, in the
-`claude plugin eval` case format, on its repository's `retro-<topic>` branch. The case's
-`description` cites the failure it came from: the session ID or the PR. Retro writes the case and
-does not fix the plugin; the fix is its own task. Until that task merges, the case may fail, and
-the release gate (`mechanics/configuration.md`, `[project] gate`) holds the plugin's next release.
+`claude plugin eval` case format. The case's `description` cites the failure it came from: the
+session ID or the PR. Retro writes the case; the fix is its own task. Until that task merges, the
+case may fail, and the release gate (`mechanics/configuration.md`, `[project] gate`) holds the
+plugin's next release.
