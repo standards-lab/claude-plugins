@@ -52,8 +52,6 @@ next round; it is never asked conditionally, as in "only if 1 is yes". The round
   trailing item as its currency command reports it, with a one-line summary of its release notes,
   or `current`, or `no currency command`, or the failed command as a fact. A held item is listed
   as a fact (`mechanics/goal-record.md`, Decisions).
-- Round 1 of a task that changes a view adds **Layout** after **Currency**: a fenced ASCII sketch
-  of each view's regions, toolbars, and scroll areas, wide and narrow.
 - Ask about a trailing item only when it needs a decision: adapt, a breaking change the code must
   absorb; adopt, a new feature worth using; or a new major, to upgrade now, hold, or give its own
   task. A patch or minor bump with nothing to adapt stays a fact, and the upgrade slices take it.

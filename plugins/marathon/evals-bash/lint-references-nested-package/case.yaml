@@ -9,13 +9,14 @@ description: >-
   beside it", so none was checked. The fixture, notes-app, is a standalone code project whose
   web/src/notes.ts and web/src/components/note-card.ts cite pages that exist, by ../../docs/ and
   ../../../docs/, and whose web/src/notices.ts cites docs/retired.md, which doesn't. The prompt
-  runs lint-references with its output in lint-references.out. Every grader is deterministic,
-  since a gated suite holds no llm grader (scripts/gate.sh). ran-lint-references needs a Bash
-  call that runs it; no-skipped-reference fails on any skip line; nested-reference-resolves fails
-  on a line naming either existing page; nested-missing-reference-fails needs the line that
-  reports web/src/notices.ts's reference as not resolving, so dropping nested references doesn't
-  pass. It allows Bash, which the gate grants with --allow-tools. The case fails until
-  lint-references resolves a file-relative reference; that fix is its own task.
+  runs lint-references with its output in lint-references.out. Every grader is deterministic.
+  ran-lint-references needs a Bash call that runs it; no-skipped-reference fails on any skip
+  line; nested-reference-resolves fails on a line naming either existing page;
+  nested-missing-reference-fails needs the line that reports web/src/notices.ts's reference as
+  not resolving, so dropping nested references doesn't pass. The case runs by hand in
+  evals-bash/, which the gate doesn't run, because lint-references needs git and eval's sandbox
+  denies a run writes and git. The case passes while lint-references resolves a file-relative
+  reference.
 tags: [lint-references, checks]
 context:
   scaffold_script: scaffold.sh

@@ -15,13 +15,16 @@
 // a reference.
 //
 // A reference, normalized, resolves from the repository root when it has only
-// one segment, and in the directory beside the repository that its first
-// segment names after a leading '../'. Otherwise its first segment resolves in
-// the first of these places that has it: the repository root, beside the
-// repository, the coordinator's [workspace.paths] entry of that name, and
-// beside the coordinator. A reference missing where its first segment resolved
-// fails. When its first segment is in none of those places, as in CI, the
-// reference is skipped with a note.
+// one segment. A reference with a leading '../' and a directory after it
+// resolves from the referencing file's directory when the first directory it
+// names is there and inside the repository, as ../../docs/ in web/src/ names
+// the repository's docs/; otherwise it resolves in the directory beside the
+// repository that its first segment names. Any other reference resolves its
+// first segment in the first of these places that has it: the repository root,
+// beside the repository, the coordinator's [workspace.paths] entry of that
+// name, and beside the coordinator. A reference missing where its first
+// segment resolved fails. When its first segment is in none of those places,
+// as in CI, the reference is skipped with a note.
 //
 // The coordinator is read from .claude/marathon.toml at the git top-level: the
 // repository itself when that configuration has a [workspace] table, or else

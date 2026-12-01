@@ -7,23 +7,42 @@ GitHub releases the tags cut.
 An entry that changes the extension contract (`skills/marathon/references/extensions.md`) starts
 with `**Extension contract:**`, so an agent checking an extension's floor can scan for it.
 
-## Unreleased
+## v0.26.0
+
+`lint-references` resolves a reference starting `../` from the referencing file's directory, so a
+nested package's comments check the repository's `docs/`. The interface rules (a layout sketch of
+each changed screen, and checks of overflowing captures) live in their own reference, read only
+for a task that changes a client's interface. The editor runs the lints step, and retro settles
+the coordinator's pending edits.
 
 ### Added
 
-- **The `lint-references-nested-package` eval** (`evals/lint-references-nested-package/`):
+- **The `lint-references-nested-package` eval** (`evals-bash/lint-references-nested-package/`):
   lint-references resolves `../../docs/<page>.md` in a nested package's comments against the
-  enclosing repository's `docs/`, where today it skips them. The case fails until that fix lands.
+  enclosing repository's `docs/`, rather than skipping them. The gate doesn't run `evals-bash/`:
+  lint-references needs to write files and run git, which eval's sandbox denies a run. Run it by
+  hand.
 
 ### Changed
 
-- **Plan round 1 sketches each view** (`references/briefs/plan-round.md`, `references/briefs.md`,
-  `agents/planner.md`): a task that changes a view gets a **Layout** section after **Currency**, a
-  fenced ASCII sketch of each view's regions, toolbars, and scroll areas at a wide and a narrow
+- **lint-references resolves `../` references from the file's directory**
+  (`marathon/internal/references/`, `mechanics/configuration.md`): a reference starting `../`
+  resolves from the referencing file's directory when the first directory it names exists there,
+  inside the repository, so `../../docs/` in `web/src/` checks the repository's `docs/` instead of
+  being skipped. A missing page there fails; otherwise the reference resolves beside the
+  repository as before.
+- **Plan round 1 sketches each screen** (`references/interface.md`, `agents/planner.md`): a task
+  that changes a client's interface gets a **Layout** section after **Currency**, a fenced ASCII
+  sketch of each changed screen's regions, toolbars, and scroll areas at a wide and a narrow
   width, so the architect corrects the layout before BUILD.
-- **Validate checks overflowing captures** (`references/build.md`, "The loop"): for a changed
-  view, the session checks captures taken with overflowing fixtures, such as a long list, against
-  the project's interface principles at the widths they name, and lists the checks in Verify.
+- **Validate checks overflowing captures** (`references/interface.md`): for a task that changes a
+  client's interface, the brief's slices name checks of captures taken with overflowing fixtures,
+  such as a long list, against the project's interface principles at the widths they name, and
+  Validate lists them in Verify.
+- **Interface rules live in their own reference** (`references/interface.md`, `SKILL.md`,
+  `agents/planner.md`): the layout and overflow rules apply only to a task that changes a screen
+  a person reads in a web or terminal client, so the plan-round format, the brief rules, and the
+  build loop no longer state them, and the planner reads the reference only for such a task.
 - **The editor runs the lints step** (`agents/editor.md`): it checks its edits with the
   repository's lints step, such as `check:lints`, not the full check, or else the consistency
   script, since it edits prose only.

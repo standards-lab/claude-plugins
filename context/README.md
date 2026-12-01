@@ -44,8 +44,9 @@ repository is developed with marathon, so the workflow runs against its own sour
   `marathon/` module, the `lint-context` and `lint-references` it builds, and the tests in
   `scripts/tests/`. Each failure message names its fix. Before each tag, the release gate,
   `scripts/gate.sh`, runs the check, cross-builds marathon's release binaries for a marathon tag,
-  and runs the plugin's `claude plugin eval` suite. marathon's suite has one case, drawn from an
-  observed failure. See [harness-testing.md](harness-testing.md).
+  and runs the plugin's `claude plugin eval` suite. marathon's gated suite has one case, drawn from
+  an observed failure; its judged and Bash suites run by hand. See
+  [harness-testing.md](harness-testing.md).
 - **Marketplace host** (built): the marketplace manifest,
   [.claude-plugin/marketplace.json](../.claude-plugin/marketplace.json), with each plugin
   versioned and released on its own.
