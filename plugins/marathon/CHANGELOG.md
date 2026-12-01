@@ -10,8 +10,8 @@ with `**Extension contract:**`, so an agent checking an extension's floor can sc
 ## v0.26.0
 
 `lint-references` resolves a reference starting `../` from the referencing file's directory, so a
-nested package's comments check the repository's `docs/`. The interface rules, a layout sketch of
-each changed screen and checks of overflowing captures, live in their own reference, read only
+nested package's comments check the repository's `docs/`. The interface rules (a layout sketch of
+each changed screen, and checks of overflowing captures) live in their own reference, read only
 for a task that changes a client's interface. The editor runs the lints step, and retro settles
 the coordinator's pending edits.
 
@@ -19,16 +19,18 @@ the coordinator's pending edits.
 
 - **The `lint-references-nested-package` eval** (`evals-bash/lint-references-nested-package/`):
   lint-references resolves `../../docs/<page>.md` in a nested package's comments against the
-  enclosing repository's `docs/`, rather than skipping them. The gate doesn't run `evals-bash/`,
-  since eval's sandbox denies a run the writes and git lint-references needs; run it by hand.
+  enclosing repository's `docs/`, rather than skipping them. The gate doesn't run `evals-bash/`:
+  lint-references needs to write files and run git, which eval's sandbox denies a run. Run it by
+  hand.
 
 ### Changed
 
 - **lint-references resolves `../` references from the file's directory**
   (`marathon/internal/references/`, `mechanics/configuration.md`): a reference starting `../`
-  whose first directory is inside the repository from the referencing file's directory resolves
-  there, so `../../docs/` in `web/src/` checks the repository's `docs/` instead of being skipped. A
-  missing page there fails; otherwise the reference resolves beside the repository as before.
+  resolves from the referencing file's directory when the first directory it names exists there,
+  inside the repository, so `../../docs/` in `web/src/` checks the repository's `docs/` instead of
+  being skipped. A missing page there fails; otherwise the reference resolves beside the
+  repository as before.
 - **Plan round 1 sketches each screen** (`references/interface.md`, `agents/planner.md`): a task
   that changes a client's interface gets a **Layout** section after **Currency**, a fenced ASCII
   sketch of each changed screen's regions, toolbars, and scroll areas at a wide and a narrow

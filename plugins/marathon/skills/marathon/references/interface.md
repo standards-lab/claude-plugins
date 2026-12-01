@@ -1,4 +1,4 @@
-# Interfaces
+# Interface design rules
 
 These rules apply to a task that changes a client's interface: one that changes a screen a person
 reads in a web or terminal client. A CLI's line output or an API doesn't count.
