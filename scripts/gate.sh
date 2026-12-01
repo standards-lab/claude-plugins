@@ -23,7 +23,9 @@
 # The gate's pass rests on deterministic graders alone, and a gated suite holds no
 # llm grader: eval keeps no judge reasoning and can't re-grade a stored reply,
 # so no one can reproduce a judge's verdict. A plugin keeps its judges in a
-# suite the gate doesn't run, as marathon does in evals-judged/.
+# suite the gate doesn't run, as marathon does in evals-judged/. marathon keeps
+# its cases that need Bash in evals-bash/, which the gate doesn't run either,
+# since eval's sandbox denies a run writes and git.
 #
 # eval's results hold scores but not what a run produced, so the gate keeps
 # each run's scaffold (--keep-temp), copies the run's trace and final message

@@ -78,9 +78,10 @@ check alone. Evals never run per push or in CI, because each run is a paid sessi
 
 ## Eval suites
 
-A plugin has a suite only once it has a case. marathon has one, in `plugins/marathon/evals/`, and
-its judged suite in `plugins/marathon/evals-judged/`; marathon-architecture has none, and the gate
-skips it. Each suite's `results/` is gitignored.
+A plugin has a suite only once it has a case. marathon has one, in `plugins/marathon/evals/`, its
+judged suite in `plugins/marathon/evals-judged/`, and its Bash suite in
+`plugins/marathon/evals-bash/`; marathon-architecture has none, and the gate skips it. Each
+suite's `results/` is gitignored.
 
 - **Cases come from observed failures.** `retro` turns a ticked plugin eval finding into a case on
   its `retro-<topic>` branch, and the case's `description` cites the failing session or PR
@@ -96,6 +97,11 @@ skips it. Each suite's `results/` is gitignored.
   session's commits, pushes, and merges can't be eval-tested: SHIP's fix-a-failing-check behavior
   (marathon 0.24.0) has no gated case, and its case, `ship-fixes-failing-check`, lives in git
   history at bc0ae18 until eval allows git.
+- **Cases that need Bash run by hand.** eval's sandbox also denies a run writes to its working
+  directory and `$TMPDIR`, so a case whose Bash calls write or run git can't pass under eval.
+  Such a case, `lint-references-nested-package`, lives in `evals-bash/`, which the gate doesn't
+  run. Run it by hand with `claude plugin eval plugins/marathon --eval-dir evals-bash --ablation
+  none --scaffold --trust-plugin --allow-tools Bash --no-publish`.
 
 ## The seed case
 

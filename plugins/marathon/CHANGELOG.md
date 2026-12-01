@@ -17,9 +17,10 @@ the coordinator's pending edits.
 
 ### Added
 
-- **The `lint-references-nested-package` eval** (`evals/lint-references-nested-package/`):
+- **The `lint-references-nested-package` eval** (`evals-bash/lint-references-nested-package/`):
   lint-references resolves `../../docs/<page>.md` in a nested package's comments against the
-  enclosing repository's `docs/`, rather than skipping them.
+  enclosing repository's `docs/`, rather than skipping them. The gate doesn't run `evals-bash/`,
+  since eval's sandbox denies a run the writes and git lint-references needs; run it by hand.
 
 ### Changed
 
