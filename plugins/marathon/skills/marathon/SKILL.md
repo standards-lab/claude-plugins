@@ -32,8 +32,6 @@ repository with `init`. Each session starts by reading its command's playbook (C
 
 ## Behavior
 
-These rules govern how a session plans and how it hands work to subagents.
-
 - [`behavior/planning.md`](./behavior/planning.md): how a session decides its scope, in plan
   rounds with the architect.
 - [`behavior/delegation.md`](./behavior/delegation.md): the subagent profiles, and what each
@@ -91,3 +89,5 @@ Read each reference when its subject comes up:
 - [`references/manifest.md`](./references/manifest.md): the roadmap index and goal files. Read it
   before editing or creating either.
 - [`references/extensions.md`](./references/extensions.md): the extension system.
+- [`references/interface.md`](./references/interface.md): a task that changes a screen someone
+  reads in a web or terminal client.

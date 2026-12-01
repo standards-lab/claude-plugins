@@ -17,13 +17,18 @@ with `**Extension contract:**`, so an agent checking an extension's floor can sc
 
 ### Changed
 
-- **Plan round 1 sketches each view** (`references/briefs/plan-round.md`, `references/briefs.md`,
-  `agents/planner.md`): a task that changes a view gets a **Layout** section after **Currency**, a
-  fenced ASCII sketch of each view's regions, toolbars, and scroll areas at a wide and a narrow
+- **Plan round 1 sketches each screen** (`references/interface.md`, `agents/planner.md`): a task
+  that changes a client's interface gets a **Layout** section after **Currency**, a fenced ASCII
+  sketch of each changed screen's regions, toolbars, and scroll areas at a wide and a narrow
   width, so the architect corrects the layout before BUILD.
-- **Validate checks overflowing captures** (`references/build.md`, "The loop"): for a changed
-  view, the session checks captures taken with overflowing fixtures, such as a long list, against
-  the project's interface principles at the widths they name, and lists the checks in Verify.
+- **Validate checks overflowing captures** (`references/interface.md`): for a task that changes a
+  client's interface, the brief's slices name checks of captures taken with overflowing fixtures,
+  such as a long list, against the project's interface principles at the widths they name, and
+  Validate lists them in Verify.
+- **Interface rules live in their own reference** (`references/interface.md`, `SKILL.md`,
+  `agents/planner.md`): the layout and overflow rules apply only to a task that changes a screen
+  a person reads in a web or terminal client, so the plan-round format, the brief rules, and the
+  build loop no longer state them, and the planner reads the reference only for such a task.
 - **The editor runs the lints step** (`agents/editor.md`): it checks its edits with the
   repository's lints step, such as `check:lints`, not the full check, or else the consistency
   script, since it edits prose only.
