@@ -57,13 +57,15 @@ remote = "https://github.com/<owner>/spike-<slug>.git"
   repository's `docs/`; otherwise it resolves beside the repository. Any other resolves its first
   segment in the first place that has it: the repository, beside it, the coordinator's
   `[workspace.paths]`, or beside the coordinator. It skips a reference whose first segment is in
-  none, as in CI. The plugin's `bin/` shims put both on a session's PATH, running the plugin's
-  local build when present, or else its release through mise. A repository pins the release in its `mise.toml`, so
-  `mise install` puts both on PATH and `mise outdated` reports a newer tag:
+  none, as in CI. At session start, the plugin's SessionStart hook appends its `exec/` shims to
+  the session's PATH, after the session's own entries, so a repository's mise pin comes first. A
+  shim runs the plugin's local build when present, or else its release through mise. A repository
+  pins the release in its `mise.toml`, so `mise install` puts both on PATH and `mise outdated`
+  reports a newer tag:
 
   ```toml
   [tools]
-  "github:standards-lab/claude-plugins" = { version = "0.26.0", version_prefix = "marathon/v" }
+  "github:standards-lab/claude-plugins" = { version = "0.27.0", version_prefix = "marathon/v" }
   ```
 
   CI calls both after `mise install`.

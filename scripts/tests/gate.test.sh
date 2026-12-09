@@ -28,7 +28,7 @@ set_up() {
 }
 
 stub_claude() {
-  printf '#!/bin/sh\n"%s/plugins/marathon/bin/marathon" --version >"%s/eval-saw"\nexit %s\n' \
+  printf '#!/bin/sh\n"%s/plugins/marathon/exec/marathon" --version >"%s/eval-saw"\nexit %s\n' \
     "$root" "$tmp" "$1" >"$tmp/bin/claude"
   chmod +x "$tmp/bin/claude"
 }

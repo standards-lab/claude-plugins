@@ -10,7 +10,7 @@
 # scripts/dist.sh, the build the release workflow publishes, into a temporary
 # directory, stamped with the tag's version, after the check, and fails when a
 # target doesn't build. Before the eval it builds the host's commands into
-# plugins/marathon/.build/, the local build the plugin's bin/ shims run, so the
+# plugins/marathon/.build/, the local build the plugin's exec/ shims run, so the
 # eval's sessions run the working tree's tools; it removes that directory, and
 # any local build it replaced, when it exits, pass or fail. Another plugin's
 # tag ships no binaries, so its gate builds neither.

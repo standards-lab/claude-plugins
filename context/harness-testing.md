@@ -39,7 +39,7 @@ Together they check that:
 - marathon's `lint-context` and `lint-references`, built from the working tree, pass on this
   repository
 - the tests in `scripts/tests/` pass: `node --test` files for the eval graders' patterns, and bash
-  scripts for the check, the `bin/` shims, the gate, and the release build
+  scripts for the check, the `exec/` shims, the gate, and the release build
 
 CI runs the same steps on every push, skipping by path as Go Elemental's `release-and-ci.md`
 describes. Its `context` job runs the plugins and lints steps on every push. Its `code` job runs

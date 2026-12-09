@@ -158,9 +158,9 @@ test_version_mismatch_names_the_files_to_align() {
 test_shim_version_mismatch_names_the_fix() {
   local version
   version=$(jq -r .version "$root/plugins/marathon/.claude-plugin/plugin.json")
-  replace plugins/marathon/bin/wrap-formats $'\nversion='"$version"$'\n' $'\nversion=0.0.1\n'
+  replace plugins/marathon/exec/wrap-formats $'\nversion='"$version"$'\n' $'\nversion=0.0.1\n'
   run_check
-  expect 1 "FAIL: marathon: plugin.json version $version != plugins/marathon/bin/wrap-formats\
+  expect 1 "FAIL: marathon: plugin.json version $version != plugins/marathon/exec/wrap-formats\
  version=0.0.1; set its version= line to $version or correct plugin.json"
 }
 

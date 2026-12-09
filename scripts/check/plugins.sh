@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # The check's plugin consistency step: each plugin's versions agree (plugin.json, the CHANGELOG's
-# top heading, each skill's Version: line, and each bin/ shim's version= line), its CHANGELOG's
+# top heading, each skill's Version: line, and each exec/ shim's version= line), its CHANGELOG's
 # release headings carry only their version and it defines no link references, the marketplace
 # sources resolve, claude validates every plugin and the marketplace (a missing claude fails the
 # step), the plugins' markdown outside eval results has no @-include lines and its links and
@@ -38,7 +38,7 @@ for plugin in plugins/*/; do
         "set its Version: line to $version or correct plugin.json"
   done
 
-  for shim in "$plugin"bin/*; do
+  for shim in "$plugin"exec/*; do
     [ -f "$shim" ] || continue
     shim_version=$(grep -m1 -oP '^version=\K[0-9]+\.[0-9]+\.[0-9]+$' "$shim")
     [ "$version" = "$shim_version" ] ||
