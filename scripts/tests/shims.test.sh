@@ -98,11 +98,13 @@ test_session_start_puts_exec_on_path_after_the_sessions_path() {
   assert_equal "earlier env line" "$(head -n1 "$tmp/env")" 'export EARLIER=kept'
 }
 
-test_session_start_without_an_env_file_passes() {
+test_session_start_without_an_env_file_writes_nothing() {
   local output
-  output=$(env -u CLAUDE_ENV_FILE CLAUDE_PLUGIN_ROOT=$plugin sh -c "$(session_start_command)")
+  output=$(cd "$tmp/caller" &&
+    env -u CLAUDE_ENV_FILE CLAUDE_PLUGIN_ROOT=$plugin sh -c "$(session_start_command)" 2>&1)
   assert_equal "hook status" "$?" 0
-  assert_equal "hook output" "$output" ""
+  assert_equal "hook output and errors" "$output" ""
+  assert_equal "files written" "$(ls -A "$tmp/caller")" ""
 }
 
 test_each_command_runs_its_local_build_in_the_callers_directory() {
