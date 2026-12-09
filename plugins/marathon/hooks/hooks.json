@@ -1,12 +1,22 @@
 {
-  "description": "Rewraps a marathon format at 100 columns on screen as the reply streams (bin/wrap-formats); a failed run displays the reply as it is.",
+  "description": "At session start, appends the plugin's exec/ to the session's PATH, after any mise pin, so its commands resolve by name in the session and its subagents. Rewraps a marathon format at 100 columns on screen as the reply streams (exec/wrap-formats); a failed run displays the reply as it is.",
   "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "[ -z \"${CLAUDE_ENV_FILE:-}\" ] || printf 'export PATH=\"$PATH:%s\"\\n' \"${CLAUDE_PLUGIN_ROOT}/exec\" >>\"$CLAUDE_ENV_FILE\"; exit 0"
+          }
+        ]
+      }
+    ],
     "MessageDisplay": [
       {
         "hooks": [
           {
             "type": "command",
-            "command": "out=$(\"${CLAUDE_PLUGIN_ROOT}/bin/wrap-formats\") && printf '%s' \"$out\"; exit 0"
+            "command": "out=$(\"${CLAUDE_PLUGIN_ROOT}/exec/wrap-formats\") && printf '%s' \"$out\"; exit 0"
           }
         ]
       }
