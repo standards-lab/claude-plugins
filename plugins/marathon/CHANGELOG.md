@@ -7,6 +7,28 @@ GitHub releases the tags cut.
 An entry that changes the extension contract (`skills/marathon/references/extensions.md`) starts
 with `**Extension contract:**`, so an agent checking an extension's floor can scan for it.
 
+## v0.26.1
+
+marathon's command shims move from `bin/` to `exec/`, since claude-code 2.1.340's
+`claude plugin validate --strict` refuses a plugin with files in `bin/`, as claude.ai does. A
+SessionStart hook puts `exec/` on the session's PATH, and the release builds with Go 1.27.5.
+
+### Added
+
+- **A SessionStart hook puts the shims on PATH** (`hooks/hooks.json`): at session start, it
+  appends `exec/` to the session's PATH through `CLAUDE_ENV_FILE`, after the session's own
+  entries, so a repository's mise pin of `lint-context` and `lint-references` still resolves
+  first. With no env file, it writes nothing.
+
+### Changed
+
+- **The shims live in `exec/`** (`exec/`, `mechanics/configuration.md`): `archive-clone`,
+  `lint-context`, `lint-references`, `marathon`, and `wrap-formats` move from `bin/`. They still
+  run the plugin's local build, `.build/`, when present, or else the release through mise.
+- **MessageDisplay runs `exec/wrap-formats`** (`hooks/hooks.json`, `references/briefs.md`).
+- **The release builds with Go 1.27.5**: the `marathon/v0.26.1` binaries take Go 1.27.5's
+  standard library.
+
 ## v0.26.0
 
 `lint-references` resolves a reference starting `../` from the referencing file's directory, so a

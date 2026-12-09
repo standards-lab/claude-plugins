@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # build compiles marathon's Go commands from the working tree's marathon/ module into one
 # directory: its first argument, or by default plugins/marathon/.build/, the gitignored local build
-# that the plugin's bin/ shims run in place of the release. Its second argument, when given, is the
+# that the plugin's exec/ shims run in place of the release. Its second argument, when given, is the
 # version each command's --version reports, stamped at link time; without it they report dev. The
 # commands build for GOOS and GOARCH from the environment, the host's by default, with cgo off and
 # no local paths, as scripts/dist.sh builds the release.
