@@ -22,8 +22,8 @@ home:
   architect makes becomes a check, a rule, or a line in the handbook. This is the way for a new kind
   of work.
 - **Start from a prepared one.** Take the `context/handbook.md` of a repository that the architect
-  names, whose work is like this, keep what holds here, and replace what doesn't. The readiness test shows what was
-  missed.
+  names, whose work is like this, keep what holds here, and replace what doesn't. The readiness test
+  shows what was missed.
 
 ## The readiness test
 

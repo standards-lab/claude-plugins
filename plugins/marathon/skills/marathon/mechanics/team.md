@@ -36,14 +36,15 @@ later `plan` take it out again.
 ## From one task to the next
 
 The lead takes the tasks in `order` without waiting for the architect in between. It starts a second
-or third beside the first when neither needs the other's result nor changes the same code. A
-task that comes after the next checkpoint merges only once that is accepted.
+or third beside the first when neither needs the other's result nor changes the same code. A task
+that comes after the next checkpoint merges only once that is accepted.
 
 **PLAN** has no plan mode, rounds, or plan file. The planner checks what trails
-(`mechanics/pipeline.md`, 3 · PLAN, step 2) and drafts the task brief, and the lead approves it in the architect's place, within the goal brief. Before it settles anything that a
-person will see or use, it looks for what the architect has decided about it: in the handbook, the
-notes, and the Decisions. An open question gets the lead's own answer, and the work goes on by it. A
-new major version of a dependency waits for the next checkpoint.
+(`mechanics/pipeline.md`, 3 · PLAN, step 2) and drafts the task brief, and the lead approves it in
+the architect's place, within the goal brief. Before it settles anything that a person will see or
+use, it looks for what the architect has decided about it: in the handbook, the notes, and the
+Decisions. An open question gets the lead's own answer, and the work goes on by it. A new major
+version of a dependency waits for the next checkpoint.
 
 **BUILD** happens in a worktree in each repository that the task touches, on the task's branch from
 the fetched default branch: `.agent/worktrees/<slug>/<repository>` in the root, so that the
