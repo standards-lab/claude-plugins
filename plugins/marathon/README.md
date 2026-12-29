@@ -1,11 +1,10 @@
 # marathon
 
-A workflow for long-running development, run as a software factory. marathon treats the
-repository as the only source of truth: a top-level `context/` directory of notes, a roadmap
-manifest of goals and tasks, and one record per active goal. Each session takes one task from an
-approved plan to merged work. The architect approves the task brief and accepts the session brief;
-subagents implement, review, and keep the context current in between. The pipeline is inspired by
-Matt Pocock's talk "Fixing the PR Bottleneck" and his skills repository
+A workflow for long-running development, run as a software factory. marathon treats the repository
+as the only source of truth: a top-level `context/` directory of notes, a roadmap manifest of goals
+and tasks, and one record per active goal. One person, the architect, decides what gets built and
+judges the result. A team of agents does the work in between, and they internally review their work.
+The pipeline is inspired by Matt Pocock's talk "Fixing the PR Bottleneck" and his skills repository
 (`github.com/mattpocock/skills`).
 
 This README is a quick reference. The skill's files under [`skills/marathon/`](./skills/marathon/)
@@ -32,7 +31,7 @@ Run a command as `marathon <command>` or `/marathon:marathon <command>`.
 |---------|--------------|
 | `init` | Sets up marathon on a repository, once, from a planning concept. |
 | `plan` | Defines goals and makes them ready: creates goals and tasks, sets up repositories and records, stages and orders them. |
-| `start <goal>` | Runs the goal's next task: plan, build, brief, ship, and sync on the last task. |
+| `start <goal>` | Runs the goal up to its next checkpoint, or one task of a supervised goal, and syncs on the last task. |
 | `experiment` | Creates an `experiment.<topic>` goal, its `intake` task, and its planned spikes, once per topic. |
 | `intake <experiment>` | Takes in a finished experiment: decides what the served goals build from the spikes' answers, closes it, and archives the spikes. |
 | `status` | Prints one row per active goal, with what needs the architect first. |
@@ -42,28 +41,34 @@ Run a command as `marathon <command>` or `/marathon:marathon <command>`.
 ## The pipeline
 
 ```
-PLAN   plan rounds → task brief + slices          ✔ approve           [touch 1]
-BUILD  implementer per slice → check; standards-reviewer; spec-reviewer; editor
-BRIEF  session brief                              ✔ accept / redirect [touch 2]
-SHIP   goal record → pull request (body = brief) → merge → tag if Release → sync if last
+GOAL        plan rounds → goal brief: outcome, checkpoints, limits,      ✔ approve
+            what must never fail
+each task   planner → builder in its own worktree → pull request;
+            CI beside standards-reviewer and spec-reviewer → merge
+CHECKPOINT  a build to try, a session brief, a retro                     ✔ accept / redirect
 ```
 
-BUILD stops for the architect only for a one-way door, a decision the brief doesn't cover, or
-scope beyond the task. When the task brief has a Release line, SHIP tags each release once main
-is green and the repository's optional release gate passes, fixing forward until the planned
-version releases. Every session, planning and sync included, lands through a branch and a pull
-request in each repository it changes. See
-[`mechanics/pipeline.md`](./skills/marathon/mechanics/pipeline.md),
+That is the default. The team first needs a handbook, the page of rules, limits, and lessons that it
+reads, and a fresh agent tests that the page is enough to work from. A goal with `supervised = true`
+keeps the architect in each task instead: they approve its brief and accept its result. See
+[`mechanics/team.md`](./skills/marathon/mechanics/team.md) and
+[`references/handbook.md`](./skills/marathon/references/handbook.md).
+
+The work stops for the architect only for a one-way door, a decision the brief doesn't cover, or
+scope beyond it. When the task brief has a Release line, SHIP tags each release once main is green
+and the repository's optional release gate passes, fixing forward until the planned version
+releases. Every session, planning and sync included, lands through a branch and a pull request in
+each repository it changes. See [`mechanics/pipeline.md`](./skills/marathon/mechanics/pipeline.md),
 [`mechanics/releasing.md`](./skills/marathon/mechanics/releasing.md), and
 [`references/build.md`](./skills/marathon/references/build.md).
 
 ## Goals
 
-The roadmap manifest holds goals (outcomes) and their tasks (one session's work each): an index,
+The roadmap manifest holds goals (outcomes) and their tasks (one pull request each): an index,
 `roadmap/index.toml`, of the three arrays, and one file per goal, `roadmap/<goal>.toml`. Every
 goal is `active`, `planned`, or `backlog`, except an experiment goal, which is never listed.
 Active goals run side by side: no two share a root, and a repository is held only while a session
-works in it, so goals may share the others and no worktrees are needed.
+works on its main checkout, which a team's worktrees leave free.
 A goal's record, `context/goals/<goal>.md` in its root repository, holds its tasks, the current
 brief, progress, decisions, and the edits it owes other repositories, which sync applies when its
 last task ships. The coordinator changes only through `plan`, `experiment`, `intake`, `retro`, and

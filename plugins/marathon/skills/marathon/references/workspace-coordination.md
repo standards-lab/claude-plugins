@@ -26,11 +26,10 @@ needs no key.
 ## Goals running side by side
 
 Goals that run at the same time share member repositories under the repository lock
-(`mechanics/goals.md`, "The repository lock"), each on the main checkout, with no worktrees, and
-each goal's record lives in its root.
-The coordinator is in no goal's `repos`, and it changes only through the sessions
-`mechanics/goals.md` lists, each landing through its own branch and pull request
-(`mechanics/pipeline.md`, "Branches and pull requests").
+(`mechanics/goals.md`, "The repository lock"), a supervised goal on the main checkout and a team's
+in worktrees, and each goal's record lives in its root. The coordinator is in no goal's `repos`, and
+it changes only through the sessions `mechanics/goals.md` lists, each landing through its own branch
+and pull request (`mechanics/pipeline.md`, "Branches and pull requests").
 
 ## Tasks that span repositories
 

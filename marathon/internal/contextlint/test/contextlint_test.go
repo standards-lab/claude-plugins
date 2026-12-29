@@ -159,6 +159,14 @@ func TestRecordSectionBudgets(t *testing.T) {
 	}
 }
 
+func TestGoalBriefBudget(t *testing.T) {
+	r := newRepo(t)
+	r.record(section{"## Goal brief", 400})
+	r.assertClean()
+	r.record(section{"## Goal brief", 401})
+	r.assertFails("context/goals/goal.md: section 'Goal brief' is 401 words, budget 400; shorten")
+}
+
 func TestRecordSectionsCountedSeparately(t *testing.T) {
 	r := newRepo(t)
 	r.record(section{"## Task brief · a", 1200}, section{"## Decisions", 2000},

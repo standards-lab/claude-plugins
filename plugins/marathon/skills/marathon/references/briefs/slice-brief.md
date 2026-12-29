@@ -2,9 +2,9 @@
 
 The rules every format shares are in [`../briefs.md`](../briefs.md).
 
-The slice brief is what the session gives a fresh implementer for one slice at BUILD
-(`references/build.md`, "The loop"). It is all the implementer reads before the code, so it
-carries the standards that bear on the slice, quoted, in place of the whole `STANDARDS.md`
+The slice brief is what the session gives a fresh builder for one slice at BUILD
+(`references/build.md`, "The loop"). It is all the builder reads before the code, so it carries the
+standards that bear on the slice, quoted, in place of the whole `STANDARDS.md`
 (`behavior/delegation.md`).
 
 > ## Slice brief · experiment.ai.spike-harness-driver · harness-adapters · slice 2/3
@@ -17,10 +17,11 @@ carries the standards that bear on the slice, quoted, in place of the whole `STA
 > The interface the tests exercise.
 >
 > **Branches**
-> - repository → branch, for each repository the slice touches
+> - repository → branch, with the full path of its checkout or worktree, for each one the slice
+>   touches
 >
 > **Check**
-> - the check command, per repository
+> - the command that runs the tests this slice could break, per repository
 >
 > **Standards**
 > - the sections that bear on the slice, quoted, each with its source

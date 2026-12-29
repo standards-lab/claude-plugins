@@ -15,6 +15,10 @@ goes to one-way doors.
   `lint-context`, and `lint-references`. A mechanical rule becomes part of the check rather than
   prose in `STANDARDS.md`. A check's failure message names its fix: what to change for the check
   to pass.
+- **The whole check runs in one place for each change.** CI runs it where a team publishes the
+  change before review and `[remote] checks` is set; otherwise the session runs it at Validate. A
+  builder and a reviewer run the tests that their change could break, and nobody runs the whole
+  check to find out whether CI will pass.
 - **The release gate.** `[project] gate` names the release-time part of the automated checks
   (`mechanics/configuration.md`). For a plugin it is the eval suite, which costs too much per
   slice; SHIP runs `marathon gate` before each Release tag (`mechanics/releasing.md`).
@@ -27,9 +31,9 @@ goes to one-way doors.
 
 ## Slices
 
-A slice is an ordered vertical piece of the task that can be demonstrated on its own. The task
-brief lists them, lowest dependency first. A slice leaves each repository it touches with its
-check passing.
+A slice is an ordered vertical piece of the task that can be demonstrated on its own. The task brief
+lists them, lowest dependency first. A slice leaves the tests that it could break passing in each
+repository it touches.
 
 - On a **code** project, a slice adds behavior through the test seam, with its tests.
 - On a **context** project, a slice is the smallest set of files that must change together, such
@@ -41,19 +45,19 @@ first, so each higher layer builds against the real change below it.
 
 ## The loop
 
-1. **Implement.** For each slice in order, engage a fresh implementer with the slice brief
-   (`references/briefs/slice-brief.md`). It commits the slice with the check passing.
+1. **Implement.** For each slice in order, engage a fresh builder with the slice brief
+   (`references/briefs/slice-brief.md`). It commits the slice with those tests passing.
 2. **Review standards.** Once every slice is committed, engage the standards-reviewer on the whole
-   diff. It commits its fixes with the check passing.
+   diff. It commits its fixes with the tests they could break passing.
 3. **Review the spec.** Engage the spec-reviewer with the task brief. For each gap it returns,
-   engage an implementer to close it, then engage the spec-reviewer again. After two rounds that
-   leave the same gap open, escalate.
+   engage a builder to close it, then engage the spec-reviewer again. After two rounds that leave
+   the same gap open, escalate.
 4. **Edit.** Engage the editor once. It updates the goal record, dropping the Decisions that no
    longer bind (`mechanics/goal-record.md`), tends the notes, and edits the changed prose. Read
    its edits and commit them.
-5. **Validate.** Run `marathon check` in every touched repository, and follow the Verify steps the
-   spec-reviewer returned. The results are the session brief's Verify. Don't go on to BRIEF with
-   a failing check or step.
+5. **Validate.** Run `marathon check` in every touched repository, unless CI runs it on the
+   published branch, and follow the Verify steps the spec-reviewer returned. The results are the
+   session brief's Verify. Don't go on to BRIEF with a failing check or step.
 
 The session records progress in the goal record as slices commit, so a handoff loses nothing.
 
@@ -76,8 +80,8 @@ resumes once it is answered, and the session records the escalation in Progress
 ## Handoff
 
 When the session's context fills before the task reaches BRIEF, it runs `reset` on its own: it
-writes the handoff state into the goal record and stops (`commands/reset.md`). The next `start`
-on the goal resumes BUILD from there without asking the architect.
+writes the handoff state into the goal record and stops (`commands/reset.md`). The next `start` on
+the goal resumes BUILD from there without asking the architect.
 
 ## Stay within the task
 

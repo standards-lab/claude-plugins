@@ -7,6 +7,43 @@ GitHub releases the tags cut.
 An entry that changes the extension contract (`skills/marathon/references/extensions.md`) starts
 with `**Extension contract:**`, so an agent checking an extension's floor can scan for it.
 
+## Unreleased
+
+A team of agents runs a goal by default. The architect approves the goal once, with its limits, and
+tries what was built at each checkpoint, where they approved and accepted every task before. The way
+of working comes from
+[spike-rust-clients](https://github.com/JaimeStill/spike-rust-clients/blob/main/context/leading.md),
+where one person and a team of agents built a native client for Mikoshi.
+
+A goal that is already active keeps today's way with `supervised = true` in its file. Without it, a
+task that is under way finishes supervised, and the goal's next `start` settles a goal brief.
+
+### Added
+
+- **A team runs a goal** (`mechanics/team.md`): a lead, up to three builders side by side in
+  worktrees that go once their work has merged, reviewers who accept a commit by its id, and
+  checkpoints, each with a build to try, a session brief, and a retro.
+- **The goal brief** (`references/briefs/goal-brief.md`, `mechanics/goal-record.md`): the outcome,
+  the checkpoints, the limits, and what must never fail. `lint-context` holds it to 400 words.
+- **The handbook** (`references/handbook.md`): what a team reads before it may work alone, two ways
+  to get one, and the readiness test, which a fresh agent takes with nothing but the files.
+- **`supervised`** (`references/manifest.md`): a goal's field that keeps the architect in each task.
+
+### Changed
+
+- **The whole check runs in one place for each change** (`references/build.md`, `agents/`): in CI where the
+  change is published before its review, otherwise at Validate. Builders and reviewers run the tests
+  that their change could break. Each of them ran the whole check before.
+- **The implementer is the builder** (`agents/builder.md`): the profile `marathon:implementer` is now
+  `marathon:builder`, the word that people use for it. It sees each new test fail once.
+- **Extension contract:** **`on-ship` fires for a team once the spec-reviewer accepts the task's newest
+  commit** (`mechanics/hooks.md`), as no architect accepts a session brief for each task then.
+- **Every retro proposes something to take out** (`commands/retro.md`), and every correction the
+  architect made is a finding.
+- **Less to read first**: the read-first budgets of `experiment`, `intake`, and `plan` fall by 100
+  words each, since the pipeline no longer repeats which stages each command runs. No budget rises. A
+  session whose goal a team runs also reads `mechanics/team.md`.
+
 ## v0.27.0
 
 marathon's command shims move from `bin/` to `exec/`, since claude-code 2.1.340's

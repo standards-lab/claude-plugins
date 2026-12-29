@@ -21,6 +21,8 @@ budgets:
   each entry built or planned, in the shape `lint-context` checks.
 - `context/*.md`: notes. A note holds intent the built work doesn't express yet, such as a
   decision with its reasoning and rejected alternatives, or an idea with its open questions.
+- `context/handbook.md`: optional, what a team reads before it may work alone
+  (`references/handbook.md`).
 - `context/goals/<goal>.md`: a goal record, the session state of one active goal rooted in this
   repository (`mechanics/goal-record.md`).
 
@@ -75,4 +77,4 @@ operation it performs:
 An enabled extension may add operations of its own, defined in its skill.
 
 The session lists these operations in the session brief's Decided without you, so the architect
-sees them at the brief before anything merges. `retro` proposes them for the architect to tick.
+sees them at the brief. `retro` proposes them for the architect to tick.

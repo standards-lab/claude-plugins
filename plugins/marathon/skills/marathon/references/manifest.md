@@ -46,13 +46,15 @@ budgets. A goal file has these fields:
   goal syncs. A file writes it once the goal has one, and every active goal has one. A goal file
   with no `root` means `plan` sets the goal up first.
 - `order`: the file's task slugs, in run order. The goal record's task list mirrors it.
+- `supervised` (optional): `true` keeps the architect in each task. Without it, a team runs the goal
+  (`mechanics/team.md`).
 - `criteria` (optional): the statements that close the goal once they all hold.
 - `context` (optional): the files that carry the detail.
 
 A task has these fields:
 
 - `name`: the requirement, as a title.
-- `summary`: what the task is, sized to one session's work.
+- `summary`: what the task is, sized to one pull request in each repository.
 - `repos` (optional): the repositories it touches, among its goal's `repos` and the coordinator. A
   task without it touches its goal's `repos`.
 - `proof` (optional): the observable result that shows it is done.
@@ -65,8 +67,7 @@ A spike's file adds:
 
 A spike's `root` and `repos` are its own repository, and nothing else.
 
-No goal field takes its value from an ancestor: each goal file states its own `repos` and `root`,
-and a reader learns what a goal works in from its file alone.
+No goal field takes its value from an ancestor: each goal file states its own.
 
 `context` entries are file paths: relative to the workspace in a workspace
 (`go-web-service/context/data-layer.md`), and relative to the repository otherwise.

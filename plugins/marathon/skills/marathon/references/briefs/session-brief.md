@@ -2,10 +2,13 @@
 
 The rules every format shares are in [`../briefs.md`](../briefs.md).
 
-The session brief is the architect's view of the finished task, and the body of its pull request. It
-opens with what changed, then how to see it behave: the architect judges outcomes, not code. The
-session writes it to `.agent/state/briefs/<goal>.md` in the goal's root, which gitignores
-`.agent/state/`.
+The session brief is the architect's view of the finished task, and the body of its pull request.
+When a team runs the goal, it covers every task since the last checkpoint, headed `checkpoint 1/2`
+in place of `task 3/5`; it is no pull request's body then: it links theirs, gives the command that
+starts the build to try, and ends with the checkpoint's retro findings to tick
+(`mechanics/team.md`). It opens with what changed, then how to see it behave: the architect judges
+outcomes, not code. The session writes it to `.agent/state/briefs/<goal>.md` in the goal's root,
+which gitignores `.agent/state/`.
 
 > ## experiment.ai.spike-harness-driver · task 3/5 · harness-adapters
 >
@@ -57,17 +60,17 @@ session writes it to `.agent/state/briefs/<goal>.md` in the goal's root, which g
 - **Redirects and escalations** lists each BUILD escalation and each BRIEF redirect in the task,
   one line each with the architect's answer, or reads "none". Progress holds them
   (`mechanics/goal-record.md`).
-- **Merge danger** names the door type, the blast radius, and whether each repository's merge
-  waits on CI. A one-way door gets the close read.
-  When the task brief ([`task-brief.md`](./task-brief.md)) has a Release line, Merge danger
-  repeats its tags, which accepting the brief authorizes (`mechanics/releasing.md`).
+- **Merge danger**, which a checkpoint leaves out, names the door type, the blast radius, and
+  whether each repository's merge waits on CI. A one-way door gets the close read. When the task
+  brief ([`task-brief.md`](./task-brief.md)) has a Release line, Merge danger repeats its tags,
+  which accepting the brief authorizes (`mechanics/releasing.md`).
 - **Needs you** reads "none" when nothing remains.
 - **Sync** appears only on the goal's last task, after Needs you. It lists the pending edits the
   sync will apply, per repository, and the goal proposed to stage next: for a spike, the next
-  planned spike of its experiment; otherwise the top of `planned`. When a spike's experiment has
-  no planned spike left, the line reads "next: none — run `/marathon:marathon intake experiment.<topic>`".
-  Accepting the brief authorizes the sync, and stages that goal when staging's checks pass
-  (`mechanics/goals.md`, "The repository lock"), counting this goal's root as released.
+  planned spike of its experiment; otherwise the top of `planned`. When a spike's experiment has no
+  planned spike left, the line reads "next: none — run `/marathon:marathon intake
+  experiment.<topic>`". Accepting the brief authorizes the sync, and stages that goal when staging's
+  checks pass (`mechanics/goals.md`, "The repository lock"), counting this goal's root as released.
   When a check fails, the line reads "proposed, not staged: <reason>", and nothing is staged; a
   later `plan` stages it.
 

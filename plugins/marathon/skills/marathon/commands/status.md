@@ -1,8 +1,7 @@
 # marathon status
 
-Print the status digest: a table with one row per active goal, with the goals that need the
-architect first (`references/briefs/status-digest.md`). Each active spike sub-goal is a row of
-its own; an experiment goal is never active, so it has none. `status <goal>` prints that goal's
+Print the status digest: one row per active goal, those that need the architect first
+(`references/briefs/status-digest.md`). An active spike sub-goal has its own row. `status <goal>` prints that goal's
 tasks instead. `status` changes nothing and fires no hook.
 
 Read first, before acting:
@@ -20,8 +19,8 @@ Read first, before acting:
    State line. A goal with no record shows `0/n` and the state `no record`, counting its tasks
    in its file's `order`. A plan file under `.claude/plans/` that names the goal shows the State
    `planning`.
-3. Mark with `!` each goal that is `planning` or `brief ready`, or whose Handoff holds an
-   unanswered escalation or an unmerged pull request, and sort those first.
+3. Mark with `!` each goal that is `planning` or `brief ready`, or whose Handoff or Progress holds
+   an unanswered escalation or an unmerged pull request, and sort those first.
 4. Print the digest. A row's last column lists the goal's root, then each other repository in
    its `repos` whose checkout, read with `git branch --show-current`, is on a branch LOCATE step 5
    accepts as the goal's own (`mechanics/pipeline.md`). A goal between tasks lists only its root.

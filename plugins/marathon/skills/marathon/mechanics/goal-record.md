@@ -17,7 +17,7 @@ request merges (`mechanics/goals.md`).
 # goal · experiment.ai.spike-local-subagents
 
 - **State:** building    # idle | building | brief ready | handoff
-- **Task:** transport    # the current task, or none between tasks
+- **Task:** transport    # the current task, or none between tasks; a team's may be several
 - **Branch:** transport  # the task's branch, one name in every repository it touches
 
 ## Tasks
@@ -25,6 +25,10 @@ request merges (`mechanics/goals.md`).
 1. [x] harness
 2. [ ] transport
 3. [ ] fan-out
+
+## Goal brief
+
+(references/briefs/goal-brief.md; none on a supervised goal)
 
 ## Task brief · transport
 
@@ -54,7 +58,7 @@ slices 2/3 committed · standards — · spec — · editor —
 
 The header lines, Tasks, Decisions, and Pending edits are always present. Task brief and Progress
 appear while a task is planned or in progress, and Handoff only while State is `handoff`.
-`lint-context` holds Tasks to the goal file's `order`, and Task brief, Decisions, and Pending edits
+`lint-context` holds Tasks to the goal file's `order`, and the briefs, Decisions, and Pending edits
 to their budgets.
 
 ## Fields
@@ -66,16 +70,15 @@ to their budgets.
   - `brief ready`: BUILD is done and the session brief waits on the architect.
   - `handoff`: a session stopped partway; the next `start` resumes from Handoff.
 
-  An open plan round lives in the session's plan file, not here (`mechanics/pipeline.md`, 3 ·
-  PLAN).
-- **Tasks** mirrors the `order` of the goal's file (`references/manifest.md`), each task checked
-  by the SHIP that merges it. The goal's file keeps a task's table until the goal syncs, so the
-  record is where progress shows. A goal with sub-goals lists only its own tasks. A task that
-  joins `order` while the goal is active, such as one `intake` writes, joins Tasks at the goal's
-  next `plan` or `start`.
+  An open plan round lives in the session's plan file, not here.
+- **Tasks** mirrors the `order` of the goal's file (`references/manifest.md`), each task checked by
+  the SHIP that merges it. A goal with sub-goals lists only its own tasks. A task that joins `order`
+  while the goal is active, such as one `intake` writes, joins Tasks at the goal's next `plan` or
+  `start`.
+- **Goal brief** is what the architect approved for a goal that a team runs. It stays until sync.
 - **Task brief** is the current task's approved brief, stored as markdown in the shape of
-  `references/briefs/task-brief.md`, unfenced. The next task's brief replaces it. Briefs
-  already stored fenced stay as they are until the record is next rewritten.
+  `references/briefs/task-brief.md`, unfenced. The next task's brief replaces it. A team keeps one
+  for each task under way.
 - **Progress** records the build loop's position (`references/build.md`), and each escalation
   and redirect as it happens, one line each with the architect's answer, so a handoff loses none
   and the session brief lists them all.
@@ -102,6 +105,6 @@ to their budgets.
 ## Where it is committed
 
 The root is the repository staging reserves for the goal (`mechanics/goals.md`, "The repository
-lock"), so the record changes on the task's branch and merges with the task's pull request. Only
-bookkeeping commits it straight to the root's default branch (`mechanics/pipeline.md`, "Branches
-and pull requests").
+lock"). On a supervised goal, the record changes on the task's branch and merges with its pull
+request, and only bookkeeping commits it straight to the root's default branch
+(`mechanics/pipeline.md`, "Branches and pull requests"). A team commits it there alone.

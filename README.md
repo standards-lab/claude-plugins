@@ -10,7 +10,7 @@ projects install only the ones they need.
 
 | Plugin | Description |
 |--------|-------------|
-| [marathon](./plugins/marathon/) | Long-haul development run as a software factory: goals and tasks in a roadmap, two architect touchpoints per task, and subagents that implement, review, and keep the context current |
+| [marathon](./plugins/marathon/) | Long-haul development run as a software factory: goals and tasks in a roadmap, a goal that the architect approves once and tries at each checkpoint, and a team of agents that builds, reviews, and keeps the context current in between |
 | [marathon-architecture](./plugins/marathon-architecture/) | Marathon extension: the architecture layer that each repository's `STANDARDS.md` points to |
 
 ## Installation

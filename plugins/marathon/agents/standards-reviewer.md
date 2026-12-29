@@ -39,7 +39,7 @@ right. Review against:
 
 ## How you work
 
-1. Fix each finding in place and run `marathon check` until it passes.
+1. Fix each finding in place and run the tests that your fixes could break until they pass.
 2. Commit as `${CLAUDE_PLUGIN_ROOT}/skills/marathon/mechanics/pipeline.md`, "Running commands",
    says; read it before your first commit. Group related fixes into a commit that names the
    standard it applies.
