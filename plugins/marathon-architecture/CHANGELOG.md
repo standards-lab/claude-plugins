@@ -4,6 +4,13 @@ All notable changes to the marathon-architecture plugin are documented here. Ver
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html); dates and release links live on the
 GitHub releases the tags cut.
 
+## Unreleased
+
+### Changed
+
+- **The floor is marathon 0.28.0**, where a team runs a goal by default. The extension declares no
+  hook that the release changed.
+
 ## v0.4.1
 
 ### Changed

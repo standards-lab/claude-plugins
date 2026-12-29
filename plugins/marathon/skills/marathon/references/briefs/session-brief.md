@@ -60,10 +60,10 @@ which gitignores `.agent/state/`.
 - **Redirects and escalations** lists each BUILD escalation and each BRIEF redirect in the task,
   one line each with the architect's answer, or reads "none". Progress holds them
   (`mechanics/goal-record.md`).
-- **Merge danger** names the door type, the blast radius, and whether each repository's merge
-  waits on CI. A one-way door gets the close read.
-  When the task brief ([`task-brief.md`](./task-brief.md)) has a Release line, Merge danger
-  repeats its tags, which accepting the brief authorizes (`mechanics/releasing.md`).
+- **Merge danger**, which a checkpoint leaves out, names the door type, the blast radius, and
+  whether each repository's merge waits on CI. A one-way door gets the close read. When the task
+  brief ([`task-brief.md`](./task-brief.md)) has a Release line, Merge danger repeats its tags,
+  which accepting the brief authorizes (`mechanics/releasing.md`).
 - **Needs you** reads "none" when nothing remains.
 - **Sync** appears only on the goal's last task, after Needs you. It lists the pending edits the
   sync will apply, per repository, and the goal proposed to stage next: for a spike, the next

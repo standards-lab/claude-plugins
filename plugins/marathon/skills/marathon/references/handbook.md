@@ -21,15 +21,15 @@ home:
 - **Work it out with the architect.** Run the goal's first tasks supervised. Every correction the
   architect makes becomes a check, a rule, or a line in the handbook. This is the way for a new kind
   of work.
-- **Start from a prepared one.** Take the `context/handbook.md` of another repository whose work is
-  like this, keep what holds here, and replace what doesn't. The readiness test shows what was
+- **Start from a prepared one.** Take the `context/handbook.md` of a repository that the architect
+  names, whose work is like this, keep what holds here, and replace what doesn't. The readiness test shows what was
   missed.
 
 ## The readiness test
 
-Engage a fresh agent that changes nothing. Give it the repository's path, the goal's name, and the
-plan file with the drafts, and nothing else from the conversation. It answers from the files alone,
-names the file behind each answer, and marks each guess:
+Engage a fresh agent that changes nothing. Give it the repository's path, the goal's name, the plan
+file with the drafts, and `mechanics/team.md`, and nothing else from the conversation. It answers
+from the files alone, names the file behind each answer, and marks each guess:
 
 1. What is the goal for, and when is it done?
 2. What is the first thing to do, and does everything that it builds on exist yet?
@@ -40,8 +40,9 @@ names the file behind each answer, and marks each guess:
 6. When does the team stop and ask the architect?
 7. How does a builder know that its change works?
 
-Each wrong answer and each guess is a gap. Mend it in the file where the agent looked, and run the
-test again with another fresh agent. The handbook is ready when nothing is wrong or guessed.
+Each wrong answer and each guess is a gap. Mend it in the drafts, with a line there for what another
+file lacks, and run the test again with another fresh agent. The handbook is ready when nothing is
+wrong or guessed.
 
 ## Keeping it
 

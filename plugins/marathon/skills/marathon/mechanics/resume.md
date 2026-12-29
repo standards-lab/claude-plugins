@@ -4,7 +4,7 @@ LOCATE routes a goal whose record is in `building` or `handoff` here, after STAR
 (`mechanics/pipeline.md`, 1 · LOCATE). RESUME takes the task up where the goal record left it,
 then returns to the pipeline at BUILD, or past it for a release or a sync.
 
-1. A team goes on in each open task's worktree (`mechanics/team.md`). Otherwise, check out the
+1. A team goes on with a task in its worktree (`mechanics/team.md`). For all else, check out the
    task's branch in each touched repository that hasn't merged it, any `<slug>-fix` branch a release
    left unmerged (`mechanics/releasing.md`), or, resuming a sync, the `sync-<goal>` branch in each
    repository that hasn't merged it.

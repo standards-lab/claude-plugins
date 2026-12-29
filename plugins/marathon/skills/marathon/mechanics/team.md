@@ -24,8 +24,11 @@ A goal with no Goal brief in its record gets one first, in `plan` or in its firs
    (`references/handbook.md`). The plan file holds both drafts.
 2. A fresh agent takes the handbook's readiness test on the drafts. Mend what it had to guess.
 3. Present the goal brief through ExitPlanMode. Approving it approves the handbook too.
-4. Create the goal record with the Goal brief, and land the handbook on a `handbook-<goal>` branch.
-   Then the first task begins.
+4. Land the handbook on a `handbook-<goal>` branch, with the goal brief as its pull request's body.
+   Then create the goal record with the Goal brief, push it, and delete the plan file. When the
+   default branch refuses that push, tell the architect before any task starts.
+
+In `start`, the first task then begins.
 
 When the handbook can't be made ready yet, recommend that `plan` set `supervised = true`, and that a
 later `plan` take it out again.
@@ -33,20 +36,23 @@ later `plan` take it out again.
 ## From one task to the next
 
 The lead takes the tasks in `order` without waiting for the architect in between. It starts a second
-or third beside the first when neither needs the other's result nor changes the same files.
+or third beside the first when neither needs the other's result nor changes the same code. A
+task that comes after the next checkpoint merges only once that is accepted.
 
-**PLAN** has no plan mode, rounds, or plan file. The planner drafts the task brief, and the lead
-approves it in the architect's place, within the goal brief. Before it settles anything that a
+**PLAN** has no plan mode, rounds, or plan file. The planner checks what trails
+(`mechanics/pipeline.md`, 3 · PLAN, step 2) and drafts the task brief, and the lead approves it in the architect's place, within the goal brief. Before it settles anything that a
 person will see or use, it looks for what the architect has decided about it: in the handbook, the
 notes, and the Decisions. An open question gets the lead's own answer, and the work goes on by it. A
 new major version of a dependency waits for the next checkpoint.
 
 **BUILD** happens in a worktree in each repository that the task touches, on the task's branch from
 the fetched default branch: `.agent/worktrees/<slug>/<repository>` in the root, so that the
-repositories of one task stand side by side as in the workspace. First write `*` into
-`.agent/worktrees/.gitignore`, and into `.agent/state/.gitignore` where the root doesn't ignore that
-folder. The main checkouts stay on their default branches, so the goal holds no repository. Every
-brief gives the worktree's full path. No two worktrees share a folder for build output.
+repositories of one task stand side by side as in the workspace. Link in any other repository that
+the build needs. First write `*` into `.agent/worktrees/.gitignore`, and into
+`.agent/state/.gitignore` where the root doesn't ignore that folder. The main checkouts stay on
+their default branches, so the goal holds no repository, and after LOCATE it waits for none, except
+to release or to sync. Every brief gives the worktree's full path. No two worktrees share a folder
+for build output.
 
 **Review** goes in this order:
 
@@ -54,16 +60,17 @@ brief gives the worktree's full path. No two worktrees share a folder for build 
 2. The standards-reviewer commits its fixes.
 3. The editor edits the notes and prose, and returns its lines for the goal record instead of
    writing them. The lead commits its edits.
-4. The lead publishes the branch, with the task brief as its body. CI runs the whole check while the
-   spec-reviewer reads the same commit, and accepts it by its id.
+4. The lead publishes the branch, with the task brief as its body. CI runs the whole check, or
+   without CI the lead runs `marathon check` in the worktree, while the spec-reviewer reads the same
+   commit, and accepts it by its id.
 5. A builder mends each gap and each failing check. The spec-reviewer reads what changed since.
 
-**SHIP** merges a branch when the spec-reviewer has accepted its newest commit and `marathon checks`
+**SHIP** merges a branch when the spec-reviewer has accepted its newest commit and the whole check
 passes. When another task has merged in the meantime, first merge the fetched default branch into
 this one, never rebase, and push: step 5 holds for the result. Fire `on-ship` before the merge.
 Afterwards the lead removes the task's worktrees, once `git status --ignored` shows nothing in them
 but build output and their newest commit is the one that merged, and then the local branch. It
-removes only worktrees of tasks in the record.
+removes only worktrees that this goal made.
 
 ## What is committed where
 
@@ -72,9 +79,11 @@ removes only worktrees of tasks in the record.
 | The goal record | The root's default branch, by the lead: pulled before, pushed after | As a task starts or merges, and before a wait |
 | A task | Its own branch and pull request | As above |
 | Ticked retro findings, a line for the handbook | A `retro-<topic>` branch, in a worktree | Before the next task, or before the sync |
+| A ticked finding that changes code | A new task; at the last checkpoint, a proposed goal | With the checkpoint's answer |
 | A new task, `supervised` | The goal's file, on a `plan-<goal>` branch | Before the task starts |
 
-The record lists every task that is under way, each with its Task brief. Progress keeps each task's
+The record lists every task that is under way, each with its Task brief. State stays `building` from
+the first task to the checkpoint, and Task names each one that is open. Progress keeps each task's
 Verify results, escalations, and decisions made without the architect until the checkpoint is
 accepted. While another session holds the root, the lead commits the record from a detached worktree
 of `origin/<default>` and pushes it to `<default>`.
@@ -84,17 +93,19 @@ of `origin/<default>` and pushes it to `<default>`.
 A checkpoint is a point that the goal brief names, after one of the tasks. The goal's last task
 always ends in one. When that task and every one before it in `order` have merged:
 
-1. Run `marathon check` on each default branch that changed since the last checkpoint. Make a build
-   that the architect can run, in `.agent/state/builds/`, where no later work writes over it. A task
-   that builds nothing, such as a drawing, shows what it made.
+1. In a detached worktree of each fetched default branch that changed since the last checkpoint, run
+   `marathon check` and make a build that the architect can run, in the root's
+   `.agent/state/builds/`, where no later work writes over it. A task that builds nothing, such as a
+   drawing, shows what it made.
 2. Run a retro on the tasks since the last checkpoint (`commands/retro.md`).
 3. Write one session brief for those tasks (`references/briefs/session-brief.md`), set State to
    `brief ready`, show it, and tell the architect that it waits, by the harness's notification where
    it has one. Builders finish what they are on. Nothing merges until the architect answers.
 
 On **accept**, clear Progress, set State to `building`, and go on in the same session. After the
-last checkpoint, and only then, sync. A **redirect** becomes the next task. One that changes the
-goal brief is settled in a plan round first.
+last checkpoint, and only then, sync. A **redirect** sets State to `building` and becomes the next
+task: nothing else merges before it, and the checkpoint is shown again after it. One that changes
+the goal brief is settled in a plan round first.
 
 ## What the team stops for
 
@@ -104,11 +115,13 @@ architect, and scope beyond the goal. The team also stops when something on the 
 never fail would lose a test that guards it. Only the task that the question concerns waits.
 
 A release is within the limits only when the goal brief names its tag. Its task starts once a
-checkpoint has accepted what it releases, and nothing else merges there until the tag is out.
+checkpoint has accepted what it releases, and nothing else merges or is committed there until the
+tag is out.
 
 ## When the context fills
 
 Where the harness summarizes a full context and goes on, the session goes on as well, from the goal
 record. Otherwise it hands off (`commands/reset.md`): it stops the builders, makes a WIP commit in
-each worktree, and commits the record on the default branch. RESUME goes on in each open task's
-worktree, which `git worktree list` names.
+each worktree, and commits the record on the default branch. While a checkpoint waits, State stays
+`brief ready` instead of `handoff`. RESUME goes on in each open task's worktree, which `git worktree
+list` names. With none open, it takes the next task.
