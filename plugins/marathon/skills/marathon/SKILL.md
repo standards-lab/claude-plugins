@@ -90,5 +90,5 @@ Read each reference when its subject comes up:
 - [`references/manifest.md`](./references/manifest.md): the roadmap index and goal files. Read it
   before editing or creating either.
 - [`references/extensions.md`](./references/extensions.md): the extension system.
-- [`references/interface.md`](./references/interface.md): a task that changes a screen someone
-  reads in a web or terminal client.
+- [`references/interface.md`](./references/interface.md): a task that changes a
+  screen, and the drawing that settles it.

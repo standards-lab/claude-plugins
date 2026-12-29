@@ -25,8 +25,8 @@ The session asks for one of these, or for a goal brief and handbook
   "Decisions", says.
 - Look up every fact the task depends on yourself.
 - When the task changes a client's interface, read
-  `${CLAUDE_PLUGIN_ROOT}/skills/marathon/references/interface.md`: sketch each screen in round 1,
-  and put the overflow-capture checks in the brief's slices.
+  `${CLAUDE_PLUGIN_ROOT}/skills/marathon/references/interface.md`: name each
+  question that needs a drawing, and put overflow-capture checks in the brief's slices.
 - Before recommending that the task build something itself, answer the question in
   `${CLAUDE_PLUGIN_ROOT}/skills/marathon/behavior/planning.md`, "Check for an existing solution
   first", and put the answer in the `rec:`.

@@ -31,18 +31,23 @@ task that is under way finishes supervised, and the goal's next `start` settles 
 
 ### Changed
 
-- **The whole check runs in one place for each change** (`references/build.md`, `agents/`): in CI where the
-  change is published before its review, otherwise at Validate. Builders and reviewers run the tests
-  that their change could break. Each of them ran the whole check before.
-- **The implementer is the builder** (`agents/builder.md`): the profile `marathon:implementer` is now
-  `marathon:builder`, the word that people use for it. It sees each new test fail once.
-- **Extension contract:** **`on-ship` fires for a team once the spec-reviewer accepts the task's newest
-  commit** (`mechanics/hooks.md`), as no architect accepts a session brief for each task then.
+- **A design question is settled on a drawing** (`references/interface.md`, `agents/planner.md`): a
+  small web page that the architect can try, with about four answers, the widths and the states
+  where they differ, and a recommendation. A supervised goal keeps the sketch in round 1 for a
+  changed screen without one. One client's lists, keyboard, and chat were settled this way in a day.
+- **The whole check runs in one place for each change** (`references/build.md`, `agents/`): in CI
+  where the change is published before its review, otherwise at Validate. Builders and reviewers run
+  the tests that their change could break. Each of them ran the whole check before.
+- **The implementer is the builder** (`agents/builder.md`): the profile `marathon:implementer` is
+  now `marathon:builder`, the word that people use for it. It sees each new test fail once.
+- **Extension contract:** **`on-ship` fires for a team once the spec-reviewer accepts the task's
+  newest commit** (`mechanics/hooks.md`), as no architect accepts a session brief for each task
+  then.
 - **Every retro proposes something to take out** (`commands/retro.md`), and every correction the
   architect made is a finding.
 - **Less to read first**: the read-first budgets of `experiment`, `intake`, and `plan` fall by 100
-  words each, since the pipeline no longer repeats which stages each command runs. No budget rises. A
-  session whose goal a team runs also reads `mechanics/team.md`.
+  words each, since the pipeline no longer repeats which stages each command runs. No budget rises.
+  A session whose goal a team runs also reads `mechanics/team.md`.
 
 ## v0.27.0
 

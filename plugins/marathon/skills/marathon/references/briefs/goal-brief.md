@@ -18,7 +18,7 @@ at the result. The goal record keeps it, under `## Goal brief`.
 >
 > **Limits**
 > - Changes: the web client. The service stays as it is.
-> - Publishes: pull requests in service-web, merged by the team. No release.
+> - Publishes: pull requests in service-web, merged by the team, and private drawings. No release.
 > - Spends: no paid model calls in tests.
 >
 > **Must never fail**
