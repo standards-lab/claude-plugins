@@ -1,19 +1,20 @@
 # Session pipeline
 
-A marathon session takes one task of one active goal from plan to merged work. It involves the
-architect twice: approving the task brief, which starts BUILD, and accepting the session brief,
-which authorizes publishing and merging. Agents do everything in between.
+A marathon session takes an active goal's work from plan to merge. By default a team runs the goal,
+as [`mechanics/team.md`](./team.md) says: read it for any goal whose file doesn't say `supervised =
+true`. The stages below are those of one task on a supervised goal, which involves the architect
+twice.
 
 ```
 PLAN   architect ⇄ planner, in rounds → task brief + slices     ✔ approve           [touch 1]
-BUILD  per slice: implementer → check; then standards-reviewer,
-       spec-reviewer (gaps → implementer), editor
+BUILD  per slice: builder → check; then standards-reviewer,
+       spec-reviewer (gaps → builder), editor
 BRIEF  session brief                                             ✔ accept / redirect [touch 2]
 SHIP   commit the goal record → publish (body = brief) → merge → tag if Release → sync if last
 ```
 
-Each playbook under `commands/` says which stages it runs. Extension hooks fire only at the points
-this file, `mechanics/resume.md`, and `mechanics/releasing.md` name (`mechanics/hooks.md`).
+Each playbook under `commands/` says which stages it runs. Extension hooks fire only where this
+file, `mechanics/resume.md`, and `mechanics/releasing.md` say (`mechanics/hooks.md`).
 
 ## Stages
 
@@ -45,10 +46,11 @@ this file, `mechanics/resume.md`, and `mechanics/releasing.md` name (`mechanics/
 4. Find where the goal stands, in this order:
    - A plan file under `.claude/plans/` whose title names the goal holds an open plan round:
      continue it. START, then PLAN.
-   - Otherwise read the goal record (`mechanics/goal-record.md`) from the root's working tree. If
-     the root is on its default branch and a local branch named for the next unchecked task
-     exists, read the record from that branch instead. Route on its State:
-     - no record, or `idle`: the next unchecked task. START, then PLAN.
+   - Otherwise read the goal record (`mechanics/goal-record.md`) from the root's working tree. On a
+     supervised goal, if the root is on its default branch and a local branch named for the next
+     unchecked task exists, read it from that branch instead. Route on its State:
+     - no record, or `idle`: the next unchecked task. START, then PLAN, which settles the goal brief
+       first when a team is to run the goal and the record has none.
      - `building` or `handoff`: resume. START, then RESUME.
      - `brief ready`: START, then BRIEF.
 5. Check the lock (`mechanics/goals.md`, "The repository lock"). Each repository the task touches
@@ -125,20 +127,16 @@ coordinator during BUILD. When the context fills, hand off (`references/build.md
 4. Publish each touched repository's branch with `marathon publish`, lowest layer first, using
    the brief file as the body (for GitHub, `--body-file`). A repository with no
    `[remote] publish` merges its branch locally instead ("Branches and pull requests").
-5. Run `marathon checks` where `checks` is set, in every repository before any merges. Fix a
-   failing check on the task's branch from its log, push, and run it again; escalate only for a
-   decision the brief doesn't cover, or after two fixes leave it failing. Then merge each one,
-   lowest layer first, with `marathon merge`. Without a merge command, set State to `handoff`
-   with the next move "merge", commit it on the branch, tell the architect, and stop. When the task brief has a Release line, merge and tag one repository at a time
-   instead (`mechanics/releasing.md`).
+5. Run `marathon checks` where `checks` is set, in every repository before any merges. Fix a failing
+   check on the task's branch from its log, push, and run it again; escalate only for a decision the
+   brief doesn't cover, or after two fixes leave it failing. Then merge each one, lowest layer
+   first, with `marathon merge`. Without a merge command, set State to `handoff` with the next move
+   "merge", commit it on the branch, tell the architect, and stop. When the task brief has a Release
+   line, merge and tag one repository at a time instead, as
+   [`mechanics/releasing.md`](./releasing.md) says.
 6. Switch each repository back to its default branch, pull, and delete the local task branch,
    where Releasing hasn't already. Delete the brief file.
 7. When this was the goal's last task, sync (`mechanics/goals.md`, "Sync").
-
-### Releasing
-
-When the task brief has a Release line, read [`mechanics/releasing.md`](./releasing.md) at SHIP: it
-merges and tags one repository at a time, fixing forward until the planned version releases.
 
 ## Branches and pull requests
 
@@ -147,7 +145,7 @@ request, in each repository it changes.
 
 | Session | Branch | Pull request body |
 |---------|--------|-------------------|
-| `start` | the task's slug | the session brief |
+| `start` | the task's slug | the session brief, or the task brief when a team runs the goal |
 | `plan` | `plan-<goal>`, or `plan-<topic>` when it names no goal | the approved round outcome |
 | `experiment` | `experiment-<topic>` | the approved round outcome |
 | `intake` | `intake-<topic>` | the approved round outcome |
@@ -155,12 +153,12 @@ request, in each repository it changes.
 | sync | `sync-<goal>` | the Sync section of the last task's session brief |
 | `retro` | `retro-<topic>` | the ticked findings |
 
-Each branch starts from the freshly pulled default branch. The architect's approval of the
-outcome, the session brief, or the ticked findings authorizes publishing and merging. Each
+Each branch starts from the freshly pulled default branch. The architect's approval of the outcome,
+the goal brief, the session brief, or the ticked findings authorizes publishing and merging. Each
 repository, lowest layer first, publishes with `marathon publish`, runs `marathon checks` where
 `checks` is set, merges with `marathon merge`, switches back to its default branch, pulls, and
-deletes the local branch, fixing a failing check as SHIP does. A merge that can't happen leaves
-the branch checked out, which holds the repository until it merges: tell the architect and stop.
+deletes the local branch, fixing a failing check as SHIP does. A merge that can't happen leaves the
+branch checked out, which holds the repository until it merges: tell the architect and stop.
 
 A project with no `[remote] publish` branches the same way and, once the architect approves,
 merges the branch locally into its default branch. A standalone project's own manifest, notes,
@@ -186,27 +184,15 @@ each commit, confirm the checkout is on the session's branch, or the root's defa
 goal-record bookkeeping; otherwise, stop and report. Each commit stages explicit paths, never
 everything.
 
-## How each command uses the pipeline
-
-| Command | Stages it runs |
-|---------|----------------|
-| `start` | The full pipeline for one task |
-| `plan` | LOCATE and START, then plan rounds that end in a `plan-<goal>` pull request in each changed repository (`commands/plan.md`) |
-| `experiment` | `plan`'s stages, creating the experiment goal and its planned spikes in an `experiment-<topic>` pull request (`commands/experiment.md`) |
-| `intake` | LOCATE and START, then intake rounds that end in an `intake-<topic>` pull request, then archive the spike remotes (`commands/intake.md`) |
-| `retro` | LOCATE and START, then the retro (`commands/retro.md`) |
-| `status` | Reads only; no stage changes anything (`commands/status.md`) |
-| `reset` | Writes the handoff during BUILD (`commands/reset.md`) |
-| `init` | Its own setup (`commands/init.md`) |
-
 ## Invariants
 
-- A session advances one task of one goal, on one branch name in each touched repository.
+- A session advances one goal, and each of its tasks has one branch name in every repository it
+  touches.
 - Every session starts and ends at the goal record, so the next session learns where to begin
   from the repository, not the conversation.
-- Nothing changes before the architect approves the task brief, or the round outcome for `plan`,
-  `experiment`, and `intake`, except a RESUME of an approved brief.
-- Nothing is published before the architect accepts the session brief.
+- Nothing changes before the architect approves the goal brief, a supervised goal's task brief, or
+  the round outcome for `plan`, `experiment`, and `intake`, except a RESUME of an approved brief.
+- On a supervised goal, nothing is published before the architect accepts the session brief.
 - Every configured command runs through `marathon <key>`, never retyped.
 - No tag is pushed while its repository's default branch is red or its gate fails, and a
   released tag is never re-cut.

@@ -1,9 +1,9 @@
 # Briefs
 
 These rules apply to every format marathon writes for the architect, and to the slice brief for an
-implementer. Each format is its own file in [`briefs/`](./briefs/). Each one the architect reads is
-read in the terminal, fits on about one screen, and leads with what needs a decision. Agents look
-up facts; the architect makes decisions.
+builder. Each format is its own file in [`briefs/`](./briefs/). Each one the architect reads is read
+in the terminal, fits on about one screen, and leads with what needs a decision. Agents look up
+facts; the architect makes decisions.
 
 Every format is markdown, hard-wrapped at 100 characters in the reply, and code fences appear only
 around code. As the reply streams, marathon's MessageDisplay hook, `exec/wrap-formats`, rewraps on

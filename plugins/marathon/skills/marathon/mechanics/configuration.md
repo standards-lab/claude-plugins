@@ -46,22 +46,21 @@ remote = "https://github.com/<owner>/spike-<slug>.git"
 - **`[project] kind`**: `code` when the repository holds production source with a build-and-test
   loop. `context` when the repository is itself context, such as prose, configuration, or skills,
   which has no tests. A context project can still version and release what it ships.
-- **`[project] check`**: the repository's one deterministic check, which every slice and review runs
+- **`[project] check`**: the repository's one deterministic check, which runs once for each change
   (`references/build.md`). A context project names its consistency script, if it has one. Every
   repository's check calls `lint-context` and `lint-references`. `lint-context` holds `context/` and
   `roadmap/` to their file kinds, word budgets, and shapes, and checks the relative links in the
   root README, `context/`, and `docs/`. `lint-references` resolves each markdown reference in
-  comments of tracked non-markdown files. A one-segment reference resolves from the repository
-  root. One starting `../` resolves from the referencing file's directory when the first directory
-  it names exists there, inside the repository, as `../../docs/` in `web/src/` names the
-  repository's `docs/`; otherwise it resolves beside the repository. Any other resolves its first
-  segment in the first place that has it: the repository, beside it, the coordinator's
-  `[workspace.paths]`, or beside the coordinator. It skips a reference whose first segment is in
-  none, as in CI. At session start, the plugin's SessionStart hook appends its `exec/` shims to
-  the session's PATH, after the session's own entries, so a repository's mise pin comes first. A
-  shim runs the plugin's local build when present, or else its release through mise. A repository
-  pins the release in its `mise.toml`, so `mise install` puts both on PATH and `mise outdated`
-  reports a newer tag:
+  comments of tracked non-markdown files. A one-segment reference resolves from the repository root.
+  One starting `../` resolves from the referencing file's directory when the first directory it
+  names exists there, inside the repository, as `../../docs/` in `web/src/` names the repository's
+  `docs/`; otherwise it resolves beside the repository. Any other resolves its first segment in the
+  first place that has it: the repository, beside it, the coordinator's `[workspace.paths]`, or
+  beside the coordinator. It skips a reference whose first segment is in none, as in CI. At session
+  start, the plugin's SessionStart hook appends its `exec/` shims to the session's PATH, after the
+  session's own entries, so a repository's mise pin comes first. A shim runs the plugin's local
+  build when present, or else its release through mise. A repository pins the release in its
+  `mise.toml`, so `mise install` puts both on PATH and `mise outdated` reports a newer tag:
 
   ```toml
   [tools]

@@ -9,7 +9,7 @@ and a workspace keeps one at the coordinator.
 
 - **A goal** names an outcome and holds sub-goals and tasks, as a directory holds directories and
   files.
-- **A task** is a leaf of a goal, sized to one session's work.
+- **A task** is a leaf of a goal, sized to one pull request's work in each repository it touches.
 - **Any goal, at any depth, can run in parallel with other goals.** Its goal record, in its root
   repository, is the single reference point across its sessions (`mechanics/goal-record.md`).
 - **An experiment** is a goal under `experiment` that settles what another goal is built from:
@@ -53,12 +53,12 @@ syncs it, and stages the goal its session brief proposes when staging's checks p
   `repos` may name any other repository, another active goal's root included. Staging fails only
   on a shared root or a broken `exclusive` group, and the goal waits or a pivot takes the other
   out.
-- **A repository is held only while a session works in it.** Any repository, root included, is
-  held from every other session while it is off its default branch, on a task, `<slug>-fix`,
+- **A repository is held only while a session works in it.** Any repository, root included, is held
+  from every other session while it is off its default branch, on a task, `<slug>-fix`,
   `sync-<goal>`, or session branch (`mechanics/pipeline.md`, "Branches and pull requests"), and
   while an active goal's Handoff reads "tag <names>" with it short of released
-  (`mechanics/releasing.md`). Otherwise it is free, and goals work on its main checkout, with no
-  worktrees.
+  (`mechanics/releasing.md`). Otherwise it is free. A team builds in worktrees, which hold nothing
+  (`mechanics/team.md`); every other session works on the main checkout.
 - **The coordinator is in no goal's `repos`.** It changes only through sessions: `plan`'s
   planning and administrative edits, `experiment`, `intake`, `retro`'s findings, and syncs, each
   on its own session branch and pull request. No goal's record lives there, and a task's changes
@@ -99,8 +99,8 @@ intake (`references/briefs/session-brief.md`). The experiment stays until its in
 which takes in the spikes' answers and archives their remotes (`commands/intake.md`).
 
 If the task's merge can't happen, because `[remote] merge` is unset or a failing check needs the
-architect, nothing is synced and the record stays:
-set State to `handoff` with the next move "merge, then sync", and stop. If the context fills while the release is unfinished, the next move is "tag
+architect, nothing is synced and the record stays: set State to `handoff` with the next move "merge,
+then sync", and stop. If the context fills while the release is unfinished, the next move is "tag
 <names>, then sync". If a sync pull request can't merge, or an edit waits, the record stays in
 `handoff` with the next move "merge `sync-<goal>`, then delete the record" or "sync <repo>, then
 delete the record", as goal-record bookkeeping, and stop.

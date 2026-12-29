@@ -37,6 +37,7 @@ var recordSectionBudgets = []struct {
 	budget int
 	fix    string
 }{
+	{"## Goal brief", 400, "shorten"},
 	{"## Task brief", 1200, "shorten"},
 	{"## Decisions", 2000, "prune what no longer binds later tasks"},
 	{"## Pending edits", 1000, "apply or shorten"},

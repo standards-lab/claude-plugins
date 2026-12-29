@@ -19,7 +19,7 @@ bold-numbered checkbox each with a proposed change, and the architect ticks the 
 > - [ ] **3.** STANDARDS.md: one contract, one home — doc.go inventory
 >
 > ### skill/profile
-> - [ ] **4.** implementer brief: name the check command explicitly
+> - [ ] **4.** builder brief: name the check command explicitly
 >
 > ### context
 > - [ ] **5.** cull blobfs-composition.md — expressed in blobfs/docs

@@ -4,10 +4,10 @@ These rules govern how a marathon session decides its scope at PLAN (`mechanics/
 
 ## Plan one task at a time
 
-Plan the next task in detail and nothing beyond it. Start from the lowest-level requirement,
-build it, and plan the following task once it ships. Planning further ahead commits the project
-to decisions made without evidence, so notes and roadmap entries stay brief until their work is
-close.
+Plan the next task in detail and nothing beyond it, and two at once only when neither needs the
+other (`mechanics/team.md`). Start from the lowest-level requirement, build it, and plan the
+following task once it ships. Planning further ahead commits the project to decisions made without
+evidence, so notes and roadmap entries stay brief until their work is close.
 
 Build in dependency order, and investigate risk separately from the builds. When the unknown with
 the highest consequence sits above the next task, spike it with `experiment` while the builds

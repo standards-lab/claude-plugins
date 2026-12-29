@@ -1,13 +1,13 @@
 # marathon start
 
-Run one task of an active goal: plan it if it has no approved brief, build it, brief the
-architect, and ship it. When the task is the goal's last, the same session syncs the goal.
-`start` runs the full pipeline (`mechanics/pipeline.md`); the argument after `start` names the
-goal, as in `start v1.data`.
+Run an active goal: by default, a team takes its tasks up to the next checkpoint
+(`mechanics/team.md`). On a supervised goal, `start` runs one task. The session that ships the
+goal's last task syncs the goal. `start` runs the full pipeline (`mechanics/pipeline.md`); the
+argument after `start` names the goal, as in `start v1.data`.
 
-On a spike, `start experiment.<topic>.<spike>` runs the spike's tasks, its path steps, one per
-session. An experiment goal has only its intake, which `marathon intake` runs
-(`commands/intake.md`): `start` on `experiment.<topic>` refuses and points there.
+On a spike, `start experiment.<topic>.<spike>` runs the spike's tasks, its path steps. An experiment
+goal has only its intake, which `marathon intake` runs (`commands/intake.md`): `start` on
+`experiment.<topic>` refuses and points there.
 
 Read first, before acting:
 
@@ -25,25 +25,19 @@ Read first, before acting:
 
 ## Plan
 
-LOCATE routes an `idle` goal to PLAN. Without an approved brief for the next task, plan the task in
-rounds to an approved brief and slice list (`behavior/planning.md`,
-`references/briefs/plan-round.md`, `references/briefs/task-brief.md`). With one, PLAN takes it to
-approval (`mechanics/pipeline.md`, 3 · PLAN). Add detail to the notes the task touches only as far
-as the brief needs.
+LOCATE routes an `idle` goal to PLAN. A goal that a team runs needs its goal brief approved first
+(`mechanics/team.md`). Without an approved brief for the next task, plan the task to one, with its
+slice list: a supervised goal in rounds with the architect (`behavior/planning.md`), a team by
+itself. With one, PLAN takes it to approval (`mechanics/pipeline.md`, 3 · PLAN). Add detail to the
+notes the task touches only as far as the brief needs.
 
 Branch slug: the task.
 
 ## Build
 
 Run the build loop (`references/build.md`) without stopping, briefing each slice
-(`references/briefs/slice-brief.md`):
-
-- On a **code** project, each slice adds behavior through the test seam, with the check passing.
-- On a **context** project, each slice is the deliverable itself, with the consistency script
-  passing and the prose read for coherence.
-
-The editor keeps the goal record, the notes, and the documentation current as part of the loop, so
-the brief describes a finished state.
+(`references/briefs/slice-brief.md`). The editor keeps the goal record, the notes, and the
+documentation current as part of the loop, so the brief describes a finished state.
 
 ## Brief
 
@@ -54,15 +48,14 @@ Write and show the session brief, and act on the architect's accept or redirect
 
 ## Ship
 
-Update and commit the goal record, then publish with the brief as the pull request's body and
-merge (`mechanics/pipeline.md`, 6 · SHIP). When the task brief has a Release line, SHIP also tags
-the release, fixing forward until the planned version releases (`mechanics/releasing.md`). On
-the goal's last task, sync (`mechanics/goals.md`).
+Update and commit the goal record, publish, and merge, or release when the task brief has a Release
+line (`mechanics/pipeline.md`, 6 · SHIP). On the goal's last task, sync (`mechanics/goals.md`).
 
-Once the task merges, end the last message with the prompt that starts the next session, fenced as
-code: `/marathon:marathon start <goal>` for the goal's next task or the goal the sync staged;
-`/marathon:marathon plan <goal>` for a goal the sync only proposed; or
-`/marathon:marathon intake experiment.<topic>` when a spike's sync leaves no planned spike. A
-session that stops in `handoff` ends without one, and the session brief never carries it.
+When a supervised task has merged, or a team's session ends at a checkpoint, end the last message
+with the prompt that starts the next session, fenced as code: `/marathon:marathon start <goal>` for
+the goal's next task or the goal the sync staged; `/marathon:marathon plan <goal>` for a goal the
+sync only proposed; or `/marathon:marathon intake experiment.<topic>` when a spike's sync leaves no
+planned spike. A session that stops in `handoff` ends without one, and the session brief never
+carries it.
 
 If the context fills before BRIEF, the session hands off (`references/build.md`, "Handoff").

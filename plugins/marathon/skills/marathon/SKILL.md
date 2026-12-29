@@ -2,10 +2,10 @@
 name: marathon
 argument-hint: "[init | plan | start | experiment | intake | status | retro | reset] [goal]"
 description: >
-  A workflow for long-running development run as a software factory. The architect engages twice
-  per task, approving the task brief and accepting the session brief, while subagents implement,
-  review against standards and against the spec, and keep the context current in between. Goals
-  and tasks in a roadmap manifest are the units of work, and active goals run side by side. Use
+  A workflow for long-running development run as a software factory. One person, the architect,
+  decides what gets built and judges the result: they approve a goal once and try what was built at
+  each checkpoint. A team of agents does the work in between, and reviews it internally. Goals and
+  tasks in a roadmap manifest are the units of work, and active goals run side by side. Use
   this skill whenever the architect sets up a project from a planning concept; plans, stages, or
   reorders goals; starts, resumes, or ships a task; spikes an idea; asks what is running; reviews
   past work; or hands off because the context window is filling. Typical requests include "start
@@ -19,16 +19,14 @@ description: >
 
 Version: 0.27.0
 
-marathon is a workflow for long-running development. Each session takes one task of an active goal
-from an approved plan to merged work, and the tasks add up to a production-quality version of the
-original concept. The architect approves the task brief and accepts the session brief; agents do
-the rest. The project's written context lives in a top-level `context/` directory, which every
-task keeps current, so the context window holds the task instead of stale notes. The repository
-is the source of truth, not an issue tracker and not the conversation.
+One person, the architect, decides what gets built and judges the result. A team of agents does the
+work in between, and they internally review their work: the agent that reviews a piece never built
+it. On a supervised goal, the architect approves and accepts every task. The project's written
+context lives in a top-level `context/` directory, which every task keeps current, so the context
+window holds the task instead of stale notes. The repository is the source of truth, not an issue
+tracker and not the conversation.
 
-Use this skill whenever a session begins, advances, pauses, resumes, or ends on a marathon
-repository: one with a top-level `context/`, or a workspace of such repositories. Set up a new
-repository with `init`. Each session starts by reading its command's playbook (Commands, below).
+Each session starts by reading its command's playbook (Commands, below).
 
 ## Behavior
 
@@ -41,6 +39,7 @@ repository with `init`. Each session starts by reading its command's playbook (C
 
 - [`mechanics/pipeline.md`](./mechanics/pipeline.md): the session pipeline, which applies to every
   command.
+- [`mechanics/team.md`](./mechanics/team.md): how a team runs a goal, the default.
 
 The pipeline refers to these files where it needs them:
 
@@ -65,7 +64,7 @@ the files to read before acting; read every other file it cites when its subject
 |---------|----------------|----------|
 | `init` | Once, to set up marathon on a repository from a planning concept | [`commands/init.md`](./commands/init.md) |
 | `plan` | To define goals and make them ready: create goals and tasks, set up their repositories and records, stage, order, and write notes and next briefs | [`commands/plan.md`](./commands/plan.md) |
-| `start` | To run one task of an active goal: plan, build, brief, ship, and sync on the last task | [`commands/start.md`](./commands/start.md) |
+| `start` | To run an active goal up to its next checkpoint, or one task of a supervised goal, and sync on the last task | [`commands/start.md`](./commands/start.md) |
 | `experiment` | Once per topic, to create an `experiment.<topic>` goal, its `intake` task, and its planned spikes; `plan` sets up each spike | [`commands/experiment.md`](./commands/experiment.md) |
 | `intake` | Once per experiment, after every spike has synced: to decide what the served goals build from the answers, close the experiment, and archive its spikes | [`commands/intake.md`](./commands/intake.md) |
 | `status` | To print one row per active goal, with what needs the architect first; with a goal, its tasks | [`commands/status.md`](./commands/status.md) |
@@ -80,6 +79,8 @@ Read each reference when its subject comes up:
 
 - [`references/context-engineering.md`](./references/context-engineering.md): writing and
   maintaining the notes in `context/`.
+- [`references/handbook.md`](./references/handbook.md): what a team reads before it may work alone,
+  how it gets that, and the test that it is ready.
 - [`references/build.md`](./references/build.md): checks, slices, the build loop, escalation,
   and handoff.
 - [`references/briefs.md`](./references/briefs.md) and

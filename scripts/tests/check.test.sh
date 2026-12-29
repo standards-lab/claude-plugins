@@ -206,16 +206,16 @@ test_eval_results_markdown_is_not_checked() {
 }
 
 test_budget_messages_give_the_budget_to_record() {
-  local implementer=plugins/marathon/agents/implementer.md planner=plugins/marathon/agents/planner.md
-  replace scripts/budgets.txt "$implementer 300"$'\n' "$implementer 100"$'\n'
+  local builder=plugins/marathon/agents/builder.md planner=plugins/marathon/agents/planner.md
+  replace scripts/budgets.txt "$builder 300"$'\n' "$builder 100"$'\n'
   replace scripts/budgets.txt "$planner 300"$'\n' ""
-  local implementer_words planner_words
-  implementer_words=$(wc -w <"$root/$implementer")
+  local builder_words planner_words
+  builder_words=$(wc -w <"$root/$builder")
   planner_words=$(wc -w <"$root/$planner")
   run_check
   expect 1 \
-    "FAIL: $implementer: $implementer_words words, over its budget of 100 in scripts/budgets.txt;\
- trim it, or raise the budget to $(((implementer_words + 99) / 100 * 100)) with the architect's\
+    "FAIL: $builder: $builder_words words, over its budget of 100 in scripts/budgets.txt;\
+ trim it, or raise the budget to $(((builder_words + 99) / 100 * 100)) with the architect's\
  approval" \
     "FAIL: $planner: $planner_words words, no budget in scripts/budgets.txt; add the line\
  '$planner $(((planner_words + 99) / 100 * 100))' to it"
@@ -233,10 +233,10 @@ test_budget_above_its_rounded_size_fails() {
 }
 
 test_budget_at_its_rounded_size_passes() {
-  local implementer=plugins/marathon/agents/implementer.md words pad
-  words=$(wc -w <"$root/$implementer")
+  local builder=plugins/marathon/agents/builder.md words pad
+  words=$(wc -w <"$root/$builder")
   pad=$(((words + 99) / 100 * 100 - words))
-  [ "$pad" -eq 0 ] || append "$implementer" "$(printf ' word%.0s' $(seq "$pad"))"$'\n'
+  [ "$pad" -eq 0 ] || append "$builder" "$(printf ' word%.0s' $(seq "$pad"))"$'\n'
   run_check
   expect 0
 }

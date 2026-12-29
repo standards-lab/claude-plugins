@@ -6,9 +6,10 @@ repository is developed with marathon, so the workflow runs against its own sour
 
 ## Capability map
 
-- **marathon** (built): the long-haul development workflow, run as a software factory. The
-  architect is involved twice per task, at the task brief and at the session brief, and subagents
-  implement, review against standards and the spec, and keep the context current in between.
+- **marathon** (built): the long-haul development workflow, run as a software factory. By default a
+  team of agents runs a goal from checkpoint to checkpoint, once the architect has approved its goal
+  brief; on a supervised goal the architect is involved twice per task. Subagents build, review
+  against standards and the spec, and keep the context current in between.
   Goals and tasks in the roadmap manifest are the units of work. PLAN runs each repository's
   optional `currency` command first, so a task begins by upgrading what trails, and SHIP waits on
   a pull request's checks only where `[remote] checks` declares CI, and runs an optional release
