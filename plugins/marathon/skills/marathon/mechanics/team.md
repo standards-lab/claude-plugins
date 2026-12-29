@@ -104,9 +104,10 @@ always ends in one. When that task and every one before it in `order` have merge
    it has one. Builders finish what they are on. Nothing merges until the architect answers.
 
 On **accept**, clear Progress of what has merged, set State to `building`, and go on in each open
-task's worktree, or with the next task. After the last checkpoint, and only then, sync. A **redirect** sets State to `building` and becomes the next
-task: nothing else merges before it, and the checkpoint is shown again after it. One that changes
-the goal brief is settled in a plan round first.
+task's worktree, or with the next task. After the last checkpoint, and only then, sync. A
+**redirect** sets State to `building` and becomes the next task: nothing else merges before it, and
+the checkpoint is shown again after it. One that changes the goal brief is settled in a plan round
+first.
 
 ## What the team stops for
 

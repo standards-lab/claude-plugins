@@ -6,11 +6,11 @@ or terminal client. A CLI's line output or an API doesn't count.
 ## Drawing before building
 
 A question about how a screen looks or behaves is settled on a drawing that the architect can try: a
-small web page of its own. It is one HTML file in `.agent/state/drawings/` in the goal's root, or a
-private artifact where the harness has them and the architect has allowed it, for a team in the goal
-brief's limits. A drawing is no change to the project. What a settled principle or the handbook
-already decides needs none. On a supervised goal, a changed screen without a drawing gets a short
-sketch in text in round 1.
+small web page of its own. It is one HTML file in `.agent/state/drawings/` in the goal's root, which
+has to ignore `.agent/state/`, or a private artifact where the harness has them and the architect
+has allowed it, for a team in the goal brief's limits. A drawing is no change to the project. What a
+settled principle or the handbook already decides needs none. On a supervised goal, a changed screen
+without a drawing gets a short sketch in text in round 1.
 
 A drawing has:
 
@@ -22,8 +22,8 @@ A drawing has:
 - **A recommendation,** with what each answer costs.
 
 1. Read the code for what the screen does today, so that the drawing leaves nothing out.
-2. The session draws it, before it enters plan mode, and looks at every answer at each width for
-   what overflows.
+2. The session engages the planner and draws before it enters plan mode, and looks at every answer
+   at each width for what overflows.
 3. Have a fresh agent say, from the code, whether it promises something that can't be built.
 4. Ask the question as the plan round does (`references/briefs/plan-round.md`). It still stands on
    its own, and the link adds to it. On a goal that a team runs, the work goes on by the
