@@ -31,6 +31,10 @@ goal's next `start` settles a goal brief first.
 
 ### Changed
 
+- **A design question is settled on a drawing** (`references/interface.md`, `agents/planner.md`): a
+  small web page that the architect can try, with about four answers, the widths and the states where
+  they differ, and a recommendation. It takes the place of the ASCII sketch in round 1. Seven parts of
+  one client were settled so in a day, and in several the choice changed what was going to be built.
 - **The whole check runs once for each change** (`references/build.md`, `agents/`): in CI where the
   change is published before its review, otherwise at Validate. Builders and reviewers run the tests
   that their change could break. Each of them ran the whole check before.
