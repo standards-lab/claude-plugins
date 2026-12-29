@@ -17,7 +17,7 @@ description: >
 
 # Marathon
 
-Version: 0.27.0
+Version: 0.28.0
 
 One person, the architect, decides what gets built and judges the result. A team of agents does the
 work in between, and they internally review their work: the agent that reviews a piece never built

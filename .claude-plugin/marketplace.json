@@ -10,7 +10,7 @@
     {
       "name": "marathon",
       "source": "./plugins/marathon",
-      "description": "A long-running development workflow run as a software factory: goals and tasks, two architect touchpoints per task, and subagents in between"
+      "description": "A long-running development workflow run as a software factory: goals and tasks, a goal that the architect approves once and tries at each checkpoint, and a team of agents in between"
     },
     {
       "name": "marathon-architecture",

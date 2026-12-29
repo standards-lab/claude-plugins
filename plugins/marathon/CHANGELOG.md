@@ -7,7 +7,7 @@ GitHub releases the tags cut.
 An entry that changes the extension contract (`skills/marathon/references/extensions.md`) starts
 with `**Extension contract:**`, so an agent checking an extension's floor can scan for it.
 
-## Unreleased
+## v0.28.0
 
 A team of agents runs a goal by default. The architect approves the goal once, with its limits, and
 tries what was built at each checkpoint, where they approved and accepted every task before. The way
@@ -42,7 +42,7 @@ task that is under way finishes supervised, and the goal's next `start` settles 
   now `marathon:builder`, the word that people use for it. It sees each new test fail once.
 - **Extension contract:** **`on-ship` fires for a team once the spec-reviewer accepts the task's
   newest commit** (`mechanics/hooks.md`), as no architect accepts a session brief for each task
-  then.
+  then. Update marathon-architecture to 0.5.0 with it.
 - **Every retro proposes something to take out** (`commands/retro.md`), and every correction the
   architect made is a finding.
 - **Less to read first**: the read-first budgets of `experiment`, `intake`, and `plan` fall by 100
