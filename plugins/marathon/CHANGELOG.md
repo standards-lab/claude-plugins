@@ -7,7 +7,7 @@ GitHub releases the tags cut.
 An entry that changes the extension contract (`skills/marathon/references/extensions.md`) starts
 with `**Extension contract:**`, so an agent checking an extension's floor can scan for it.
 
-## Unreleased
+## v0.28.0
 
 A team of agents runs a goal by default. The architect approves the goal once, with its limits, and
 tries what was built at each checkpoint, where they approved and accepted every task before. The way
