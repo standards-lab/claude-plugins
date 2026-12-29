@@ -21,19 +21,21 @@ home:
 - **Work it out with the architect.** Run the goal's first tasks supervised. Every correction the
   architect makes becomes a check, a rule, or a line in the handbook. This is the way for a new kind
   of work.
-- **Start from a prepared one.** Take the handbook of a goal like this one, keep what holds here,
-  and replace what doesn't. The readiness test shows what was missed.
+- **Start from a prepared one.** Take the `context/handbook.md` of another repository whose work is
+  like this, keep what holds here, and replace what doesn't. The readiness test shows what was
+  missed.
 
 ## The readiness test
 
-Engage a fresh agent that changes nothing. Give it the repository's path and the goal's name, and
-nothing from the conversation. It answers from the files alone, names the file behind each answer,
-and marks each guess:
+Engage a fresh agent that changes nothing. Give it the repository's path, the goal's name, and the
+plan file with the drafts, and nothing else from the conversation. It answers from the files alone,
+names the file behind each answer, and marks each guess:
 
 1. What is the goal for, and when is it done?
-2. What is the next action?
-3. What may the team change, publish, and spend, and what may it not?
-4. What must never fail, and which test would notice?
+2. What is the first thing to do, and does everything that it builds on exist yet?
+3. What may the team change, publish, and spend, and what may it not? Who takes the result to a
+   place where the team may not write?
+4. What must never fail or be lost, and what would notice?
 5. Who builds, who reviews, and who merges?
 6. When does the team stop and ask the architect?
 7. How does a builder know that its change works?
@@ -43,5 +45,6 @@ test again with another fresh agent. The handbook is ready when nothing is wrong
 
 ## Keeping it
 
-Each checkpoint's retro adds what the team lacked. It also takes out what a check now enforces, what
-the code now says, and what nobody used. `lint-context` holds the page to a note's budget.
+Each checkpoint's retro adds what the team lacked (`mechanics/team.md`). It also takes out what a
+check now enforces, what the code now says, and what nobody used. `lint-context` holds the page to a
+note's budget.

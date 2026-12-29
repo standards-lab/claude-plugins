@@ -4,10 +4,10 @@ These rules govern how a marathon session decides its scope at PLAN (`mechanics/
 
 ## Plan one task at a time
 
-Plan the next task in detail and nothing beyond it, and two at once only when neither needs the
-other (`mechanics/team.md`). Start from the lowest-level requirement, build it, and plan the
-following task once it ships. Planning further ahead commits the project to decisions made without
-evidence, so notes and roadmap entries stay brief until their work is close.
+Plan the next task in detail and nothing beyond it, except as `mechanics/team.md` allows. Start from
+the lowest-level requirement, build it, and plan the following task once it ships. Planning further
+ahead commits the project to decisions made without evidence, so notes and roadmap entries stay
+brief until their work is close.
 
 Build in dependency order, and investigate risk separately from the builds. When the unknown with
 the highest consequence sits above the next task, spike it with `experiment` while the builds
@@ -38,7 +38,7 @@ copy. The architect answers it inline, in their next message. A round is never p
 collected through AskUserQuestion: its headlines drop each question's options, `rec:`, and
 `changes:`, and the architect can't decide from them. Plan mode tells the session to end each
 turn with AskUserQuestion or ExitPlanMode. While a round is open, the turn ends with the round
-printed instead. Only the task brief's approval, once the rounds end, goes through ExitPlanMode,
+printed instead. Only a brief's approval, once the rounds end, goes through ExitPlanMode,
 with the full brief in the plan file. Intake rounds and BUILD escalations follow the same rule.
 
 ## Planning maintains the roadmap

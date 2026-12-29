@@ -54,7 +54,7 @@ budgets. A goal file has these fields:
 A task has these fields:
 
 - `name`: the requirement, as a title.
-- `summary`: what the task is, sized to one session's work.
+- `summary`: what the task is, sized to one pull request in each repository.
 - `repos` (optional): the repositories it touches, among its goal's `repos` and the coordinator. A
   task without it touches its goal's `repos`.
 - `proof` (optional): the observable result that shows it is done.

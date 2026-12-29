@@ -13,7 +13,7 @@ BRIEF  session brief                                             ✔ accept / re
 SHIP   commit the goal record → publish (body = brief) → merge → tag if Release → sync if last
 ```
 
-Each playbook under `commands/` says which stages it runs. Extension hooks fire only where this
+Extension hooks fire only where this
 file, `mechanics/resume.md`, and `mechanics/releasing.md` say (`mechanics/hooks.md`).
 
 ## Stages
@@ -46,9 +46,9 @@ file, `mechanics/resume.md`, and `mechanics/releasing.md` say (`mechanics/hooks.
 4. Find where the goal stands, in this order:
    - A plan file under `.claude/plans/` whose title names the goal holds an open plan round:
      continue it. START, then PLAN.
-   - Otherwise read the goal record (`mechanics/goal-record.md`) from the root's working tree. On a
-     supervised goal, if the root is on its default branch and a local branch named for the next
-     unchecked task exists, read it from that branch instead. Route on its State:
+   - Otherwise read the goal record (`mechanics/goal-record.md`) from the root's working tree.
+     Unless it holds a Goal brief, if the root is on its default branch and a local branch named for
+     the next unchecked task exists, read it from that branch instead. Route on its State:
      - no record, or `idle`: the next unchecked task. START, then PLAN, which settles the goal brief
        first when a team is to run the goal and the record has none.
      - `building` or `handoff`: resume. START, then RESUME.
@@ -164,16 +164,16 @@ A project with no `[remote] publish` branches the same way and, once the archite
 merges the branch locally into its default branch. A standalone project's own manifest, notes,
 and configuration follow the same rule as a coordinator's.
 
-Only goal-record bookkeeping commits straight to the root's default branch: the header lines
-(State, Task, Branch) between tasks; State `handoff` with its Handoff section for a release's
-"tag <names>" once the root's task branch has merged, and for an unfinished sync
+Only goal-record bookkeeping commits straight to the root's default branch: the header lines (State,
+Task, Branch) between tasks, or a team's whole record; State `handoff` with its Handoff section for
+a release's "tag <names>" once the root's task branch has merged, and for an unfinished sync
 (`mechanics/goals.md`, "Sync"); the return to `idle` once a resumed release's last tag releases
-(`mechanics/releasing.md`); the approved next brief `plan` writes, or PLAN keeps while
-another repository is held; and deleting the record once its sync pull request merges
-(`mechanics/goal-record.md`). Everything else, including the manifest and its arrays, the notes,
-the repository catalog, the configuration, and `retro`'s coordinator findings, goes through a pull
-request. The one other direct commit is a new repository's first: `init`'s commit, pushed to
-create the default branch that later pull requests merge into (`commands/init.md`).
+(`mechanics/releasing.md`); the approved next brief `plan` writes, or PLAN keeps while another
+repository is held; and deleting the record once its sync pull request merges
+(`mechanics/goal-record.md`). Everything else, including the manifest and its arrays, the notes, the
+repository catalog, the configuration, and `retro`'s coordinator findings, goes through a pull
+request. The one other direct commit is a new repository's first: `init`'s commit, pushed to create
+the default branch that later pull requests merge into (`commands/init.md`).
 
 ## Running commands
 
