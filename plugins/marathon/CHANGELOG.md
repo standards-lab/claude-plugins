@@ -42,7 +42,6 @@ task that is under way finishes supervised, and the goal's next `start` settles 
   `marathon:builder`, the word that people use for it. It sees each new test fail once.
 - **Extension contract:** **`on-ship` fires for a team once the spec-reviewer accepts the task's newest
   commit** (`mechanics/hooks.md`), as no architect accepts a session brief for each task then.
-- **A supervised session always hands off when its context fills** (`references/build.md`).
 - **Every retro proposes something to take out** (`commands/retro.md`), and every correction the
   architect made is a finding.
 - **Less to read first**: the read-first budgets of `experiment`, `intake`, and `plan` fall by 100
