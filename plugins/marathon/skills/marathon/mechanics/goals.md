@@ -68,9 +68,9 @@ syncs it, and stages the goal its session brief proposes when staging's checks p
 
 ## Sync
 
-When a goal's last task merges, and every tag its task brief's Release line names is released
-(`mechanics/releasing.md`), its session syncs the goal. Every piece of context lands before
-anything is deleted:
+When a goal's last task merges, or a team's last checkpoint is accepted, and every tag its task
+brief's Release line names is released (`mechanics/releasing.md`), its session syncs the goal. Every
+piece of context lands before anything is deleted:
 
 1. Read the goal record's pending edits from the root's default branch.
 2. Apply the pending edits for the coordinator in one commit on a `sync-<goal>` branch there: the

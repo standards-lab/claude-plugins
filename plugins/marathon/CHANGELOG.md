@@ -15,8 +15,8 @@ of working comes from
 [spike-rust-clients](https://github.com/JaimeStill/spike-rust-clients/blob/main/context/leading.md),
 where one person and a team of agents built a native client for Mikoshi.
 
-A goal that is already active keeps today's way with `supervised = true` in its file. Without it, the
-goal's next `start` settles a goal brief first.
+A goal that is already active keeps today's way with `supervised = true` in its file. Without it, a
+task that is under way finishes supervised, and the goal's next `start` settles a goal brief.
 
 ### Added
 
@@ -33,13 +33,16 @@ goal's next `start` settles a goal brief first.
 
 - **A design question is settled on a drawing** (`references/interface.md`, `agents/planner.md`): a
   small web page that the architect can try, with about four answers, the widths and the states where
-  they differ, and a recommendation. It takes the place of the ASCII sketch in round 1. Seven parts of
-  one client were settled so in a day, and in several the choice changed what was going to be built.
-- **The whole check runs once for each change** (`references/build.md`, `agents/`): in CI where the
-  change is published before its review, otherwise at Validate. Builders and reviewers run the tests
-  that their change could break. Each of them ran the whole check before.
+  they differ, and a recommendation. It takes the place of the ASCII sketch in round 1. One client's
+  lists, layouts, keyboard, and chat were settled this way in a day.
+- **The whole check runs in one place for each change** (`references/build.md`, `agents/`): in CI
+  where the change is published before its review, otherwise at Validate. Builders and reviewers run
+  the tests that their change could break. Each of them ran the whole check before.
 - **The implementer is the builder** (`agents/builder.md`): the profile `marathon:implementer` is now
   `marathon:builder`, the word that people use for it. It sees each new test fail once.
+- **Extension contract:** **`on-ship` fires for a team once the spec-reviewer accepts the task's newest
+  commit** (`mechanics/hooks.md`), as no architect accepts a session brief for each task then.
+- **A supervised session always hands off when its context fills** (`references/build.md`).
 - **Every retro proposes something to take out** (`commands/retro.md`), and every correction the
   architect made is a finding.
 - **Less to read first**: the read-first budgets of `experiment`, `intake`, and `plan` fall by 100

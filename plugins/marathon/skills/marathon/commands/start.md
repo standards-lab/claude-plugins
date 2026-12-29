@@ -1,15 +1,15 @@
 # marathon start
 
 Run an active goal: by default, a team takes its tasks up to the next checkpoint
-(`mechanics/team.md`). On a supervised goal, `start` runs one task. The session that ships the
-goal's last task syncs the goal. `start` runs the full pipeline (`mechanics/pipeline.md`); the
+(`mechanics/team.md`). On a supervised goal, `start` runs one task. The session that
+finishes the last one syncs the goal. `start` runs the full pipeline (`mechanics/pipeline.md`); the
 argument after `start` names the goal, as in `start v1.data`.
 
 On a spike, `start experiment.<topic>.<spike>` runs the spike's tasks, its path steps. An experiment
 goal has only its intake, which `marathon intake` runs (`commands/intake.md`): `start` on
 `experiment.<topic>` refuses and points there.
 
-Read first, before acting:
+Read first, before acting, and `mechanics/team.md` for a team:
 
 - [`../mechanics/pipeline.md`](../mechanics/pipeline.md)
 - [`../behavior/planning.md`](../behavior/planning.md)
@@ -51,7 +51,7 @@ Write and show the session brief, and act on the architect's accept or redirect
 Update and commit the goal record, publish, and merge, or release when the task brief has a Release
 line (`mechanics/pipeline.md`, 6 · SHIP). On the goal's last task, sync (`mechanics/goals.md`).
 
-When a supervised task has merged, or a team's session ends at a checkpoint, end the last message
+When a supervised task has merged, or the goal has synced, end the last message
 with the prompt that starts the next session, fenced as code: `/marathon:marathon start <goal>` for
 the goal's next task or the goal the sync staged; `/marathon:marathon plan <goal>` for a goal the
 sync only proposed; or `/marathon:marathon intake experiment.<topic>` when a spike's sync leaves no

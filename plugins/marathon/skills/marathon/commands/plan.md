@@ -51,8 +51,8 @@ of change:
   write its approved goal brief (`mechanics/team.md`), or a supervised goal's approved brief for its
   next task (`references/briefs/task-brief.md`), into the goal record there, as a direct commit on
   that default branch, never on the plan branch, firing `on-record` first. It is goal-record
-  bookkeeping, the one edit here that skips the pull request. The next `start` takes it to approval
-  (`mechanics/pipeline.md`, 3 · PLAN).
+  bookkeeping, the one edit here that skips the pull request. The next `start` takes a task brief to
+  approval (`mechanics/pipeline.md`, 3 · PLAN).
 
 ## Spike setup
 

@@ -10,6 +10,8 @@ Read first, before acting:
 - [`../references/build.md`](../references/build.md)
 - [`../mechanics/pipeline.md`](../mechanics/pipeline.md)
 
+A team hands off as `mechanics/team.md`, "When the context fills", says. For one task:
+
 1. **Keep the work.** Finished slices and review fixes are already committed. If a slice is partway
    done, make a WIP commit on the task's branch and note that its check hasn't passed.
 2. **Write the handoff** into the goal record (`mechanics/goal-record.md`): set State to

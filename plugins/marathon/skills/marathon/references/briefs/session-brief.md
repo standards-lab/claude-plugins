@@ -4,10 +4,11 @@ The rules every format shares are in [`../briefs.md`](../briefs.md).
 
 The session brief is the architect's view of the finished task, and the body of its pull request.
 When a team runs the goal, it covers every task since the last checkpoint, headed `checkpoint 1/2`
-in place of `task 3/5`; it links their pull requests, gives the command that starts the build to
-try, and ends with the checkpoint's retro findings to tick (`mechanics/team.md`). It opens with what
-changed, then how to see it behave: the architect judges outcomes, not code. The session writes it
-to `.agent/state/briefs/<goal>.md` in the goal's root, which gitignores `.agent/state/`.
+in place of `task 3/5`; it is no pull request's body then: it links theirs, gives the command that
+starts the build to try, and ends with the checkpoint's retro findings to tick
+(`mechanics/team.md`). It opens with what changed, then how to see it behave: the architect judges
+outcomes, not code. The session writes it to `.agent/state/briefs/<goal>.md` in the goal's root,
+which gitignores `.agent/state/`.
 
 > ## experiment.ai.spike-harness-driver · task 3/5 · harness-adapters
 >

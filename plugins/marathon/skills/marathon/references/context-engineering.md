@@ -77,4 +77,4 @@ operation it performs:
 An enabled extension may add operations of its own, defined in its skill.
 
 The session lists these operations in the session brief's Decided without you, so the architect
-sees them at the brief before anything merges. `retro` proposes them for the architect to tick.
+sees them at the brief. `retro` proposes them for the architect to tick.

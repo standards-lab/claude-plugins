@@ -17,7 +17,7 @@ Read first, before acting:
 For the range, read:
 
 - the merged pull requests' bodies, which are the session briefs, including their Redirects and
-  escalations and Decided without you
+  escalations and Decided without you; for a team, its Progress and session briefs instead
 - the commits the standards-reviewer made, which show what the builder kept missing
 - the notes, `context/README.md`, and `docs/` pages the range touched, for drift
 - the goal records' Pending edits
@@ -64,7 +64,7 @@ the ticked findings as its body (`mechanics/pipeline.md`, "Branches and pull req
 
 - A ticked finding in the coordinator is applied on the coordinator's branch.
 - A ticked finding in an active goal's root becomes a task in that goal's file, on the
-  coordinator's branch.
+  coordinator's branch. A team applies it itself (`mechanics/team.md`).
 - A ticked finding in any other repository is applied on that repository's branch.
 
 A ticked Pending edit for the coordinator is applied on its branch and dropped from the record.

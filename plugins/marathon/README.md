@@ -64,7 +64,7 @@ each repository it changes. See [`mechanics/pipeline.md`](./skills/marathon/mech
 
 ## Goals
 
-The roadmap manifest holds goals (outcomes) and their tasks (one session's work each): an index,
+The roadmap manifest holds goals (outcomes) and their tasks (one pull request each): an index,
 `roadmap/index.toml`, of the three arrays, and one file per goal, `roadmap/<goal>.toml`. Every
 goal is `active`, `planned`, or `backlog`, except an experiment goal, which is never listed.
 Active goals run side by side: no two share a root, and a repository is held only while a session

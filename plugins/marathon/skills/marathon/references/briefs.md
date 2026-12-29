@@ -1,6 +1,6 @@
 # Briefs
 
-These rules apply to every format marathon writes for the architect, and to the slice brief for an
+These rules apply to every format marathon writes for the architect, and to the slice brief for a
 builder. Each format is its own file in [`briefs/`](./briefs/). Each one the architect reads is read
 in the terminal, fits on about one screen, and leads with what needs a decision. Agents look up
 facts; the architect makes decisions.

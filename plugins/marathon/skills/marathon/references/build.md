@@ -15,10 +15,10 @@ goes to one-way doors.
   `lint-context`, and `lint-references`. A mechanical rule becomes part of the check rather than
   prose in `STANDARDS.md`. A check's failure message names its fix: what to change for the check
   to pass.
-- **The whole check runs once for each change.** CI runs it where a team publishes the change before
-  review and `[remote] checks` is set; otherwise the session runs it at Validate. A builder and a
-  reviewer run the tests that their change could break, and nobody runs the whole check to find out
-  whether CI will pass.
+- **The whole check runs in one place for each change.** CI runs it where a team publishes the
+  change before review and `[remote] checks` is set; otherwise the session runs it at Validate. A
+  builder and a reviewer run the tests that their change could break, and nobody runs the whole
+  check to find out whether CI will pass.
 - **The release gate.** `[project] gate` names the release-time part of the automated checks
   (`mechanics/configuration.md`). For a plugin it is the eval suite, which costs too much per
   slice; SHIP runs `marathon gate` before each Release tag (`mechanics/releasing.md`).
@@ -80,9 +80,8 @@ resumes once it is answered, and the session records the escalation in Progress
 ## Handoff
 
 When the session's context fills before the task reaches BRIEF, it runs `reset` on its own: it
-writes the handoff state into the goal record and stops (`commands/reset.md`), unless the harness
-summarizes the context and goes on (`mechanics/team.md`). The next `start` on the goal resumes BUILD
-from there without asking the architect.
+writes the handoff state into the goal record and stops (`commands/reset.md`). The next `start` on
+the goal resumes BUILD from there without asking the architect.
 
 ## Stay within the task
 
