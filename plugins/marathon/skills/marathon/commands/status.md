@@ -1,8 +1,7 @@
 # marathon status
 
 Print the status digest: one row per active goal, those that need the architect first
-(`references/briefs/status-digest.md`). An active spike sub-goal has its own row; an experiment goal
-is never active, so it has none. `status <goal>` prints that goal's
+(`references/briefs/status-digest.md`). An active spike sub-goal has its own row. `status <goal>` prints that goal's
 tasks instead. `status` changes nothing and fires no hook.
 
 Read first, before acting:
