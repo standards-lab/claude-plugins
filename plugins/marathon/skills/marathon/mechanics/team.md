@@ -100,7 +100,8 @@ always ends in one. When that task and every one before it in `order` have merge
    drawing, shows what it made.
 2. Run a retro on the tasks since the last checkpoint (`commands/retro.md`).
 3. Write one session brief for those tasks (`references/briefs/session-brief.md`), set State to
-   `brief ready`, show it, and send its notification ("What the architect hears"). Builders finish what they are on. Nothing merges until the architect answers.
+   `brief ready`, show it, and send its notification ("What the architect hears").
+   Builders finish what they are on. Nothing merges until the architect answers.
 
 On **accept**, clear Progress of what has merged, set State to `building`, and go on in each open
 task's worktree, or with the next task. After the last checkpoint, and only then, sync. A
@@ -113,7 +114,8 @@ first.
 Between the architect's answers, the lead works without writing to them: no text before, between, or
 after its tool calls, unless the harness asks for it, and then one line. An obstacle that it can work
 around is no reason to write, and neither is a subagent's report that wakes it. What it would have
-said goes into Progress.
+said goes into Progress, and so does what another page says to tell the architect while the work goes
+on.
 
 It writes for one of four events, and sends the harness's notification with each, such as Claude
 Code's PushNotification:
@@ -122,7 +124,7 @@ Code's PushNotification:
 |-------|------|------------------|
 | review | A checkpoint waits | `<goal>: checkpoint 2 is ready to try` |
 | decision | Something that only the architect can settle ("What the team stops for") | `<goal>: may approvals change the database?` |
-| problem | Work has stopped, and the team can't mend it | `<goal>: stopped, the model gateway is down` |
+| problem | Work has stopped and the team can't mend it, or the session hands off | `<goal>: stopped, the model gateway is down` |
 | done | The goal has synced | `<goal>: finished and synced` |
 
 - A message stands alone: what happened, what the architect has to do, and what goes on meanwhile.
