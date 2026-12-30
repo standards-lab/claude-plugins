@@ -19,6 +19,7 @@ standards that bear on the slice, quoted, in place of the whole `STANDARDS.md`
 > **Branches**
 > - repository → branch, with the full path of its checkout or worktree, for each one the slice
 >   touches
+> - temporary files → the full path of a folder of its own
 >
 > **Check**
 > - the command that runs the tests this slice could break, per repository

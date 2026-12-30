@@ -100,14 +100,41 @@ always ends in one. When that task and every one before it in `order` have merge
    drawing, shows what it made.
 2. Run a retro on the tasks since the last checkpoint (`commands/retro.md`).
 3. Write one session brief for those tasks (`references/briefs/session-brief.md`), set State to
-   `brief ready`, show it, and tell the architect that it waits, by the harness's notification where
-   it has one. Builders finish what they are on. Nothing merges until the architect answers.
+   `brief ready`, show it, and send its notification ("What the architect hears"). Builders finish what they are on. Nothing merges until the architect answers.
 
 On **accept**, clear Progress of what has merged, set State to `building`, and go on in each open
 task's worktree, or with the next task. After the last checkpoint, and only then, sync. A
 **redirect** sets State to `building` and becomes the next task: nothing else merges before it, and
 the checkpoint is shown again after it. One that changes the goal brief is settled in a plan round
 first.
+
+## What the architect hears
+
+Between the architect's answers, the lead works without writing to them: no text before, between, or
+after its tool calls, unless the harness asks for it, and then one line. An obstacle that it can work
+around is no reason to write, and neither is a subagent's report that wakes it. What it would have
+said goes into Progress.
+
+It writes for one of four events, and sends the harness's notification with each, such as Claude
+Code's PushNotification:
+
+| Event | When | The notification |
+|-------|------|------------------|
+| review | A checkpoint waits | `<goal>: checkpoint 2 is ready to try` |
+| decision | Something that only the architect can settle ("What the team stops for") | `<goal>: may approvals change the database?` |
+| problem | Work has stopped, and the team can't mend it | `<goal>: stopped, the model gateway is down` |
+| done | The goal has synced | `<goal>: finished and synced` |
+
+- A message stands alone: what happened, what the architect has to do, and what goes on meanwhile.
+  It never points to earlier output.
+- A merged task, a failing check that the team is mending, and a decision that the team made itself
+  are no events. They wait for the checkpoint.
+- While other work goes on, a decision waits for the open builders and reviewers to report, so that
+  related ones arrive together.
+- A question that the architect asks is answered, and then the work goes on quietly.
+
+The notification has one line under 200 characters, with no secret in it. A harness without one
+gets the message alone.
 
 ## What the team stops for
 

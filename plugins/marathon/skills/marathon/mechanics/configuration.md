@@ -64,7 +64,7 @@ remote = "https://github.com/<owner>/spike-<slug>.git"
 
   ```toml
   [tools]
-  "github:standards-lab/claude-plugins" = { version = "0.28.0", version_prefix = "marathon/v" }
+  "github:standards-lab/claude-plugins" = { version = "0.29.0", version_prefix = "marathon/v" }
   ```
 
   CI calls both after `mise install`.

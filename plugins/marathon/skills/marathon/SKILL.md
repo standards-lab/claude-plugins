@@ -17,16 +17,19 @@ description: >
 
 # Marathon
 
-Version: 0.28.0
+Version: 0.29.0
 
 One person, the architect, decides what gets built and judges the result. A team of agents does the
-work in between, and they internally review their work: the agent that reviews a piece never built
-it. On a supervised goal, the architect approves and accepts every task. The project's written
-context lives in a top-level `context/` directory, which every task keeps current, so the context
-window holds the task instead of stale notes. The repository is the source of truth, not an issue
-tracker and not the conversation.
+work in between and reviews it: the agent that reviews a piece never built it. On a supervised goal,
+the architect approves and accepts every task. Every task keeps the project's written context, the
+top-level `context/`, current. The repository is the source of truth, not an issue tracker or the
+conversation.
 
 Each session starts by reading its command's playbook (Commands, below).
+
+When a team runs the goal, `start` writes no text before, between, or after its tool calls, not even
+what it found or does next, until something needs the architect (`mechanics/team.md`, "What the
+architect hears").
 
 ## Behavior
 
@@ -70,8 +73,6 @@ the files to read before acting; read every other file it cites when its subject
 | `status` | To print one row per active goal, with what needs the architect first; with a goal, its tasks | [`commands/status.md`](./commands/status.md) |
 | `retro` | To turn comments on past work into checks, standards, skill changes, or notes | [`commands/retro.md`](./commands/retro.md) |
 | `reset` | To hand off a task partway; runs on its own when the context fills | [`commands/reset.md`](./commands/reset.md) |
-
-A `start` session ends by shipping its task, or with `reset` when it hands off.
 
 ## References
 

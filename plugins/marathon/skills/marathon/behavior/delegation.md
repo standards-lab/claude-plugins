@@ -19,8 +19,7 @@ a fresh context.
 
 - **The builder never loads `STANDARDS.md` whole.** The session quotes the sections that bear on the
   slice, and the architecture pages they point to, into the slice brief
-  (`references/briefs/slice-brief.md`). Whole standards cost the builder context it needs for
-  exploring, editing, and debugging; quoted lines cost less than a fix at standards review.
+  (`references/briefs/slice-brief.md`).
 - **The reviewers stay apart.** Standards and spec run in separate contexts, so work that follows
   every convention but builds the wrong thing can't pass on its conventions.
 - **No profile pins a model.** Every profile inherits the session's model, and the session doesn't
@@ -43,6 +42,8 @@ These limits bind every delegate, and each profile cites them.
   the Decisions that no longer bind, and the session commits them.
 - The planner and the spec-reviewer change nothing. They run only commands that write nothing to
   the working tree, such as `git log`, `git diff`, the currency command, or a build or test.
+- A delegate keeps temporary files in the folder its brief names, which no other delegate has, and
+  deletes none elsewhere.
 - A reviewer built none of what it reviews, and names the commit that it accepts.
 - The standards-reviewer and the editor don't change what the task does. The standards-reviewer
   changes how the work is built; the editor changes how the prose is written, never what it says,
