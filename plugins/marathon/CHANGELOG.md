@@ -7,6 +7,28 @@ GitHub releases the tags cut.
 An entry that changes the extension contract (`skills/marathon/references/extensions.md`) starts
 with `**Extension contract:**`, so an agent checking an extension's floor can scan for it.
 
+## v0.29.0
+
+A team that runs a goal stays quiet until something needs the architect, and then sends a
+notification with it.
+
+### Added
+
+- **A team works quietly** (`SKILL.md`, `mechanics/team.md`, "What the architect hears"): the lead
+  writes to the architect for a review, a decision, a problem, or the finished goal, each with a
+  notification, and nothing in between. In web-alignment's first tasks it told every step, and the
+  architect had to read all of it to learn whether anything needed them.
+- **An eval case holds the lead to it** (`evals/team-works-quietly/`): v0.28.0 fails each of its
+  three runs.
+
+### Changed
+
+- **Each delegate has a folder of its own for temporary files** (`behavior/delegation.md`,
+  `references/briefs/slice-brief.md`): of builders side by side, one deleted a folder that another
+  used.
+- **A drawing as an artifact may be two files** (`references/interface.md`): the page, and the app
+  that it frames.
+
 ## v0.28.0
 
 A team of agents runs a goal by default. The architect approves the goal once, with its limits, and

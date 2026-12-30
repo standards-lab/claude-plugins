@@ -8,9 +8,10 @@ or terminal client. A CLI's line output or an API doesn't count.
 A question about how a screen looks or behaves is settled on a drawing that the architect can try: a
 small web page of its own. It is one HTML file in `.agent/state/drawings/` in the goal's root, which
 has to ignore `.agent/state/`, or a private artifact where the harness has them and the architect
-has allowed it, for a team in the goal brief's limits. A drawing is no change to the project. What a
-settled principle or the handbook already decides needs none. On a supervised goal, a changed screen
-without a drawing gets a short sketch in text in round 1.
+has allowed it, for a team in the goal brief's limits. An artifact may be two files, the page and
+the app it frames. A drawing is no change to the project. What a settled principle or the handbook
+already decides needs none. On a supervised goal, a changed screen without a drawing gets a short
+sketch in text in round 1.
 
 A drawing has:
 

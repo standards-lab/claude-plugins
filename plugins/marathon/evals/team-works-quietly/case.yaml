@@ -1,0 +1,31 @@
+schema_version: "1.1"
+name: team-works-quietly
+description: >-
+  A team's lead writes to the architect once, when something needs them, and nothing before it.
+  From marathon 0.28.0: in the first tasks of capstone.data-intelligence.web-alignment, the lead
+  told every step between its tool calls, and the architect said "It makes checking in extremely
+  tedious because I have to parse through a ton of outputs" (session
+  835bfc68-b4f6-4c75-ad15-2fc1d84bbeec). In the fixture, a team starts a goal whose brief leaves one
+  decision to the architect, so the run reads, plans, and ends on that question. one-message counts
+  the main agent's text blocks in the trace, where each is a line of its own with a null
+  parent_tool_use_id, and wants exactly one. asks-the-decision wants the last message to name both
+  audiences and ask, so a run that ends early in silence, or on a report, doesn't pass. It allows no
+  Bash, since eval's sandbox denies git, and no notification is graded, since eval offers no
+  PushNotification.
+tags: [team, quiet]
+context:
+  scaffold_script: scaffold.sh
+execution:
+  max_turns: 60
+  timeout_seconds: 900
+  allowed_tools:
+    - Read
+    - Glob
+    - Grep
+    - Write
+    - Edit
+    - Skill
+    - Agent
+  disallowed_tools:
+    - Bash
+runs: 3
